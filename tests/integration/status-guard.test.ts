@@ -1,0 +1,30 @@
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
+import { admin, makeUser, cleanup } from "./setup";
+
+let memberId: string, memberClient: any;
+
+beforeAll(async () => {
+  const m = await makeUser("guard-member@example.com");
+  memberId = m.id;
+  memberClient = m.client;
+});
+afterAll(() => cleanup("guard-"));
+
+describe("profile status guard", () => {
+  it("a member cannot change their own status to verified", async () => {
+    const { error } = await memberClient.from("profiles").update({ status: "verified" }).eq("id", memberId);
+    expect(error).not.toBeNull();
+    const { data } = await admin().from("profiles").select("status").eq("id", memberId).single();
+    expect(data?.status).toBe("draft");
+  });
+  it("a member can still edit their own non-privileged fields", async () => {
+    const { error } = await memberClient.from("profiles").update({ full_name: "Guard Tester", city: "Karachi" }).eq("id", memberId);
+    expect(error).toBeNull();
+  });
+  it("the service role can still change status (admin / test path)", async () => {
+    const { error } = await admin().from("profiles").update({ status: "pending_review" }).eq("id", memberId);
+    expect(error).toBeNull();
+    const { data } = await admin().from("profiles").select("status").eq("id", memberId).single();
+    expect(data?.status).toBe("pending_review");
+  });
+});
