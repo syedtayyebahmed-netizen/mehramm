@@ -21,6 +21,12 @@ describe("profile status guard", () => {
     const { error } = await memberClient.from("profiles").update({ full_name: "Guard Tester", city: "Karachi" }).eq("id", memberId);
     expect(error).toBeNull();
   });
+  it("a member cannot change their own account_type", async () => {
+    const { error } = await memberClient.from("profiles").update({ account_type: "guardian" }).eq("id", memberId);
+    expect(error).not.toBeNull();
+    const { data } = await admin().from("profiles").select("account_type").eq("id", memberId).single();
+    expect(data?.account_type).toBe("self");
+  });
   it("the service role can still change status (admin / test path)", async () => {
     const { error } = await admin().from("profiles").update({ status: "pending_review" }).eq("id", memberId);
     expect(error).toBeNull();
