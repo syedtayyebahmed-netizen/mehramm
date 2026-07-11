@@ -23,5 +23,14 @@
   "basic.gender": "Gender",
   "basic.marital": "Marital status",
   "basic.city": "City",
-  "basic.continue": "Save & Continue"
+  "basic.continue": "Save & Continue",
+  "cnic.title": "Confirm Your Identity",
+  "cnic.help": "Upload clear photos of your CNIC. This is used only to verify your identity.",
+  "cnic.number": "CNIC number",
+  "cnic.front": "CNIC — Front",
+  "cnic.back": "CNIC — Back",
+  "cnic.consent": "I consent to Mehramm collecting my CNIC to verify my identity. It is never shown to other members and is reviewed manually within 24–48 hours.",
+  "cnic.submit": "Save & Continue",
+  "cnic.error.duplicate": "This CNIC is already registered. Each CNIC can be used for one account.",
+  "cnic.error.generic": "Upload failed. Please retake clear photos and try again."
 }
