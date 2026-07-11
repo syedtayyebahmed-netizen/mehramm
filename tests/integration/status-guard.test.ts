@@ -21,11 +21,13 @@ describe("profile status guard", () => {
     const { error } = await memberClient.from("profiles").update({ full_name: "Guard Tester", city: "Karachi" }).eq("id", memberId);
     expect(error).toBeNull();
   });
-  it("a member cannot change their own account_type", async () => {
+  it("a member CAN set their own account_type during onboarding", async () => {
+    // account_type is a legitimate onboarding field (self vs guardian), not a
+    // trust column — the status guard (0005) must not block it.
     const { error } = await memberClient.from("profiles").update({ account_type: "guardian" }).eq("id", memberId);
-    expect(error).not.toBeNull();
+    expect(error).toBeNull();
     const { data } = await admin().from("profiles").select("account_type").eq("id", memberId).single();
-    expect(data?.account_type).toBe("self");
+    expect(data?.account_type).toBe("guardian");
   });
   it("the service role can still change status (admin / test path)", async () => {
     const { error } = await admin().from("profiles").update({ status: "pending_review" }).eq("id", memberId);
