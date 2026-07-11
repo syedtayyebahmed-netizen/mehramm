@@ -1,1 +1,8 @@
-{ "welcome.title": "Mehramm", "welcome.tagline": "A verified path to marriage, for Syed families across Pakistan." }
+{
+  "welcome.title": "Mehramm",
+  "welcome.title.urdu": "محرم",
+  "welcome.tagline": "A verified path to marriage, for Syed families across Pakistan.",
+  "welcome.cta.signup": "Create Account",
+  "welcome.cta.login": "I already have an account",
+  "welcome.footer": "CNIC-verified profiles only · Privacy protected by default"
+}
