@@ -4,5 +4,12 @@
   "welcome.tagline": "A verified path to marriage, for Syed families across Pakistan.",
   "welcome.cta.signup": "Create Account",
   "welcome.cta.login": "I already have an account",
-  "welcome.footer": "CNIC-verified profiles only · Privacy protected by default"
+  "welcome.footer": "CNIC-verified profiles only · Privacy protected by default",
+  "auth.signup.title": "Create your account",
+  "auth.login.title": "Welcome back",
+  "auth.email": "Email",
+  "auth.password": "Password",
+  "auth.signup.cta": "Create Account",
+  "auth.login.cta": "Sign In",
+  "auth.error.generic": "Something went wrong. Please check your details and try again."
 }
