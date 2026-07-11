@@ -11,5 +11,17 @@
   "auth.password": "Password",
   "auth.signup.cta": "Create Account",
   "auth.login.cta": "Sign In",
-  "auth.error.generic": "Something went wrong. Please check your details and try again."
+  "auth.error.generic": "Something went wrong. Please check your details and try again.",
+  "account.title": "Who is this profile for?",
+  "account.self": "For myself",
+  "account.self.desc": "You are creating and managing your own profile.",
+  "account.guardian": "On behalf of someone",
+  "account.guardian.desc": "You're a parent or guardian creating a profile for a family member. This is common and fully supported.",
+  "basic.title": "Basic Details",
+  "basic.fullName": "Full name",
+  "basic.dob": "Date of birth",
+  "basic.gender": "Gender",
+  "basic.marital": "Marital status",
+  "basic.city": "City",
+  "basic.continue": "Save & Continue"
 }
