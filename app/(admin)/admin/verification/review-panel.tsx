@@ -13,7 +13,7 @@ export function ReviewPanel({ applicant }: { applicant: Applicant }) {
   }
   return (
     <div className="p-6 flex flex-col gap-4">
-      <h2 className="font-serif text-lg">{applicant.full_name}</h2>
+      <h2 className="font-headings text-lg">{applicant.full_name}</h2>
       <div className="grid grid-cols-2 gap-3">
         <img src={applicant.frontUrl} alt="CNIC front" className="h-40 object-cover rounded border" />
         <img src={applicant.backUrl} alt="CNIC back" className="h-40 object-cover rounded border" />
