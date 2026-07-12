@@ -1,0 +1,50 @@
+@theme {
+  /* used via utility-classes, bg-background, text-primary, and many more */
+  --color-background: #FAF6EC;
+  --color-foreground: #1C1A17;
+  --color-border: #E5DFD0;
+  --color-input: #F0EAD8;
+  --color-primary: #0F3D3A;
+  --color-primary-foreground: #FAF6EC;
+  --color-secondary: #E8F0EF;
+  --color-secondary-foreground: #0F3D3A;
+  --color-muted: #EDE8DC;
+  --color-muted-foreground: #6B665C;
+  --color-accent: #B8925A;
+  --color-accent-foreground: #FAF6EC;
+  --color-success: #2D7A4F;
+  --color-success-bg: #E8F5EE;
+  --color-warning: #C17D2B;
+  --color-warning-bg: #FEF3E2;
+  --color-error: #B03A2E;
+  --color-error-bg: #FDEDEB;
+  --color-surface: #FFFFFF;
+  --color-teal-light: #1A5C58;
+  --color-teal-deep: #0F3D3A;
+  --color-ivory: #FAF6EC;
+  --color-cream: #F5F1E8;
+
+  /* DO NOT REMOVE: these radius variables are required by the theme editor. */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* DONT CHANGE OR REMOVE THIS VARIABLE */
+  --radius: var(--radius-sm);
+
+  /* DO NOT REMOVE: these font variables are required by the theme editor. */
+  /* available fonts: "Inter", "DM Sans", "Nunito", "PT Serif", "Space Grotesk", "IBM Plex Mono", "IBM Plex Sans", "Roboto Slab", "Geist", "Shantell Sans" */
+  --font-body: Inter;
+  --font-headings: Inter;
+
+  /* Add and change text sizes as you see fit */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+}
