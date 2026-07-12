@@ -50,8 +50,8 @@ export function ProfileCard({ id, masked_name, age, city }: ProfileCardProps) {
               </div>
               <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{age} yrs · {city}</span>
             </div>
-            {/* Shortlist button */}
-            <button
+            {/* Shortlist indicator (decorative in Phase 1) */}
+            <span
               className="flex items-center justify-center"
               style={{ width: "36px", height: "36px", flexShrink: 0 }}
             >
@@ -63,7 +63,7 @@ export function ProfileCard({ id, masked_name, age, city }: ProfileCardProps) {
                   fill="none"
                 />
               </svg>
-            </button>
+            </span>
           </div>
         </div>
       </div>
