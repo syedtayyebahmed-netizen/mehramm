@@ -16,7 +16,13 @@ export async function updateSession(request: NextRequest) {
       getAll() { return request.cookies.getAll(); },
       setAll(toSet) {
         toSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request: { headers: requestHeaders } });
+        // Re-derive headers AFTER the cookie mutation so the forwarded request
+        // carries the refreshed Cookie header (request.cookies.set mutates
+        // request.headers in place). Reusing the pre-mutation snapshot would
+        // forward stale cookies to this same request's Server Component render.
+        const updatedHeaders = new Headers(request.headers);
+        updatedHeaders.set("x-pathname", request.nextUrl.pathname);
+        response = NextResponse.next({ request: { headers: updatedHeaders } });
         toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
