@@ -1,19 +1,47 @@
-import Link from "next/link";
+"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { t } from "@/lib/i18n";
 
-export default function Welcome() {
+export default function Splash() {
+  const router = useRouter();
+  useEffect(() => {
+    const id = setTimeout(() => router.replace("/welcome"), 1600);
+    return () => clearTimeout(id);
+  }, [router]);
   return (
-    <main className="min-h-dvh bg-teal flex flex-col items-center justify-center gap-6 px-8 text-center">
-      <div>
-        <h1 className="text-ivory text-4xl font-bold">{t("welcome.title")}</h1>
-        <p className="text-[#c9b98a] text-lg font-serif mt-1">{t("welcome.title.urdu")}</p>
+    <div className="bg-primary font-body flex flex-col items-center justify-between min-h-full" style={{ minHeight: "844px", background: "linear-gradient(160deg, #0F3D3A 0%, #0a2927 100%)" }}>
+      {/* Top decorative element */}
+      <div className="flex-1 flex flex-col items-center justify-center px-8" style={{ paddingTop: "120px" }}>
+        {/* Logo container */}
+        <div className="flex flex-col items-center">
+          <div className="mb-8" style={{ width: "140px", height: "140px" }}>
+            <img
+              src="/mehramm-logo.png"
+              alt="Mehramm"
+              style={{ width: "140px", height: "140px", objectFit: "contain" }}
+            />
+          </div>
+        </div>
+
+        {/* Tagline */}
+        <p className="text-accent text-center font-body" style={{ fontSize: "14px", letterSpacing: "0.04em", opacity: 0.9, marginTop: "8px" }}>
+          {t("Trusted connections for Syed families.")}
+        </p>
       </div>
-      <p className="text-[#d8e3df] max-w-xs leading-relaxed">{t("welcome.tagline")}</p>
-      <div className="flex flex-col gap-2.5 w-full max-w-xs mt-2">
-        <Link href="/signup" className="w-full py-3.5 rounded-[10px] bg-bronze text-ink font-semibold">{t("welcome.cta.signup")}</Link>
-        <Link href="/login" className="w-full py-3.5 rounded-[10px] border border-ivory/35 text-ivory font-semibold">{t("welcome.cta.login")}</Link>
+
+      {/* Bottom loading indicator */}
+      <div className="flex flex-col items-center pb-16" style={{ paddingBottom: "80px" }}>
+        {/* Loading dots */}
+        <div className="flex gap-2 mb-8">
+          <div className="bg-accent rounded-full" style={{ width: "8px", height: "8px", opacity: 1 }}></div>
+          <div className="bg-accent rounded-full" style={{ width: "8px", height: "8px", opacity: 0.5 }}></div>
+          <div className="bg-accent rounded-full" style={{ width: "8px", height: "8px", opacity: 0.3 }}></div>
+        </div>
+        <p className="text-primary-foreground text-xs text-center" style={{ opacity: 0.4 }}>
+          {t("© 2025 Mehramm")}
+        </p>
       </div>
-      <p className="text-[#9fb3ad] text-xs mt-2">{t("welcome.footer")}</p>
-    </main>
+    </div>
   );
 }
