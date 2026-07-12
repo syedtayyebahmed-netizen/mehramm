@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 
 export default async function Pending() {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("profiles").select("status").eq("id", user!.id).single();
+  if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("status").eq("id", user.id).single();
   const rejected = profile?.status === "rejected";
   return (
     <main className="min-h-dvh bg-teal text-ivory flex flex-col items-center text-center px-6 py-10 gap-4">
