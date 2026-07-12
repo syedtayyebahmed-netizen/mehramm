@@ -49,15 +49,6 @@
   --text-2xl: 24px;
   --text-3xl: 30px;
   --text-4xl: 36px;
-
-  /* Transitional legacy aliases for screens not yet migrated to banani tokens (removed in Task 8) */
-  --color-teal: #0F3D3A;
-  --color-teal-tint: #E8F0EF;
-  --color-sand: #EFE8D8;
-  --color-bronze: #B8925A;
-  --color-ink: #1C1A17;
-  --color-amber: #C17D2B;
-  --color-slate: #20242a;
 }
 
 :root {

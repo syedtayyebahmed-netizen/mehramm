@@ -19,15 +19,15 @@ export function ReviewPanel({ applicant }: { applicant: Applicant }) {
         <img src={applicant.backUrl} alt="CNIC back" className="h-40 object-cover rounded border" />
       </div>
       <div className="grid grid-cols-3 gap-2 text-sm bg-[#faf9f5] border rounded p-3">
-        <div><div className="text-[10px] uppercase text-muted">{t("admin.submittedName")}</div>{applicant.full_name}</div>
-        <div><div className="text-[10px] uppercase text-muted">DOB</div>{applicant.date_of_birth}</div>
-        <div><div className="text-[10px] uppercase text-muted">City</div>{applicant.city}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">{t("admin.submittedName")}</div>{applicant.full_name}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">DOB</div>{applicant.date_of_birth}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">City</div>{applicant.city}</div>
       </div>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note for audit trail…" className="border rounded p-2 text-sm" />
       <div className="flex gap-2">
-        <button disabled={busy} onClick={() => decide("approved")} className="flex-1 py-2.5 rounded bg-teal text-white font-semibold">{t("admin.approve")}</button>
+        <button disabled={busy} onClick={() => decide("approved")} className="flex-1 py-2.5 rounded bg-primary text-white font-semibold">{t("admin.approve")}</button>
         <button disabled={busy} onClick={() => decide("rejected")} className="flex-1 py-2.5 rounded border border-error/40 text-error font-semibold">{t("admin.reject")}</button>
-        <button disabled={busy} onClick={() => decide("flagged")} className="flex-1 py-2.5 rounded border border-amber/40 text-amber font-semibold">{t("admin.flag")}</button>
+        <button disabled={busy} onClick={() => decide("flagged")} className="flex-1 py-2.5 rounded border border-warning/40 text-warning font-semibold">{t("admin.flag")}</button>
       </div>
     </div>
   );
