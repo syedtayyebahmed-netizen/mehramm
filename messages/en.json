@@ -39,5 +39,13 @@
   "pending.cnic": "CNIC uploaded",
   "pending.review": "Under manual review",
   "pending.rejected": "We couldn't verify your CNIC. Please re-upload clear photos.",
-  "pending.reupload": "Re-upload CNIC"
+  "pending.reupload": "Re-upload CNIC",
+  "admin.queue.title": "Verification Queue",
+  "admin.pending": "Pending",
+  "admin.approve": "Approve",
+  "admin.reject": "Reject",
+  "admin.flag": "Flag for Review",
+  "admin.note": "Reviewer note",
+  "admin.submittedName": "Full name (submitted)",
+  "admin.empty": "No submissions waiting for review"
 }
