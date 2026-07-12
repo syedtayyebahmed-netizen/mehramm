@@ -47,5 +47,15 @@
   "admin.flag": "Flag for Review",
   "admin.note": "Reviewer note",
   "admin.submittedName": "Full name (submitted)",
-  "admin.empty": "No submissions waiting for review"
+  "admin.empty": "No submissions waiting for review",
+  "search.title": "Search",
+  "search.lookingFor": "Looking for",
+  "search.men": "Men",
+  "search.women": "Women",
+  "search.city": "City",
+  "search.apply": "Apply Filters",
+  "search.empty": "No profiles match these filters — try widening your search.",
+  "search.matchCount": "profiles match",
+  "profile.protected": "Photo protected until mutual acceptance",
+  "profile.privacyNote": "Full name, photo, and contact details are shared only after both sides accept a contact request."
 }
