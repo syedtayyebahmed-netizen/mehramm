@@ -1,42 +1,86 @@
 @import "tailwindcss";
 
 @theme {
-  --color-teal: #0f3d3a;
-  --color-teal-tint: #e7ede9;
-  --color-ivory: #faf6ec;
-  --color-sand: #efe8d8;
-  --color-bronze: #b8925a;
-  --color-ink: #1c1a17;
-  --color-muted: #6b665c;
-  --color-error: #a13d33;
-  --color-amber: #8a6d3f;
+  /* used via utility-classes, bg-background, text-primary, and many more */
+  --color-background: #FAF6EC;
+  --color-foreground: #1C1A17;
+  --color-border: #E5DFD0;
+  --color-input: #F0EAD8;
+  --color-primary: #0F3D3A;
+  --color-primary-foreground: #FAF6EC;
+  --color-secondary: #E8F0EF;
+  --color-secondary-foreground: #0F3D3A;
+  --color-muted: #EDE8DC;
+  --color-muted-foreground: #6B665C;
+  --color-accent: #B8925A;
+  --color-accent-foreground: #FAF6EC;
+  --color-success: #2D7A4F;
+  --color-success-bg: #E8F5EE;
+  --color-warning: #C17D2B;
+  --color-warning-bg: #FEF3E2;
+  --color-error: #B03A2E;
+  --color-error-bg: #FDEDEB;
+  --color-surface: #FFFFFF;
+  --color-teal-light: #1A5C58;
+  --color-teal-deep: #0F3D3A;
+  --color-ivory: #FAF6EC;
+  --color-cream: #F5F1E8;
+
+  /* DO NOT REMOVE: these radius variables are required by the theme editor. */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* DONT CHANGE OR REMOVE THIS VARIABLE */
+  --radius: var(--radius-sm);
+
+  /* DO NOT REMOVE: these font variables are required by the theme editor. */
+  /* available fonts: "Inter", "DM Sans", "Nunito", "PT Serif", "Space Grotesk", "IBM Plex Mono", "IBM Plex Sans", "Roboto Slab", "Geist", "Shantell Sans" */
+  --font-body: var(--font-sans);
+  --font-headings: var(--font-sans);
+
+  /* Add and change text sizes as you see fit */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  /* Transitional legacy aliases for screens not yet migrated to banani tokens (removed in Task 8) */
+  --color-teal: #0F3D3A;
+  --color-teal-tint: #E8F0EF;
+  --color-sand: #EFE8D8;
+  --color-bronze: #B8925A;
+  --color-ink: #1C1A17;
+  --color-amber: #C17D2B;
   --color-slate: #20242a;
-  --font-serif: "Source Serif 4", Georgia, serif;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --background: #FAF6EC;
+  --foreground: #1C1A17;
+  --card: #FFFFFF;
+  --card-foreground: #1C1A17;
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1A17;
+  --primary: #0F3D3A;
+  --primary-foreground: #FAF6EC;
+  --secondary: #E8F0EF;
+  --secondary-foreground: #0F3D3A;
+  --muted: #EDE8DC;
+  --muted-foreground: #6B665C;
+  --accent: #B8925A;
+  --accent-foreground: #FAF6EC;
+  --destructive: #B03A2E;
+  --destructive-foreground: #FAF6EC;
+  --border: #E5DFD0;
+  --input: #F0EAD8;
+  --ring: #0F3D3A;
 }
 
 .dark {
@@ -87,5 +131,4 @@
   --color-ring: var(--ring);
 }
 
-body { background: var(--color-sand); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-serif); }
+body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
