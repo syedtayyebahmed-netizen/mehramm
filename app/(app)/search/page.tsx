@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { createServerClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
+import { ProfileCard } from "@/components/profile-card";
+import { BottomNav } from "@/components/bottom-nav";
 
 export default async function Search({ searchParams }: { searchParams: Promise<{ gender?: string; city?: string }> }) {
   const { gender = "female", city = "" } = await searchParams;
@@ -10,37 +11,89 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
   const { data: results } = await query;
 
   return (
-    <main className="p-5">
-      <div className="flex items-baseline justify-between mb-3">
-        <h1 className="text-lg font-semibold">{t("search.title")}</h1>
-        <span className="text-xs text-muted">{results?.length ?? 0} {t("search.matchCount")}</span>
+    <main className="font-body flex flex-col bg-background min-h-dvh">
+      {/* Header */}
+      <div className="px-5 pt-12 pb-4 bg-background">
+        <h1 className="font-headings text-foreground mb-3" style={{ fontSize: "22px", fontWeight: 700 }}>
+          {t("search.title")}
+        </h1>
+        <p className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>
+          <span className="text-foreground" style={{ fontWeight: 600 }}>{results?.length ?? 0}</span>{" "}
+          {t("search.matchCount")}
+        </p>
       </div>
-      <form className="flex flex-col gap-3 mb-4">
+
+      {/* Filters — only fields we store: gender + city */}
+      <form className="px-5 pb-5 flex flex-col gap-4">
         <div>
-          <div className="text-sm font-medium mb-1">{t("search.lookingFor")}</div>
-          <div className="flex border rounded-lg overflow-hidden">
-            <label className={`flex-1 text-center py-2 text-sm ${gender === "male" ? "bg-teal text-ivory" : ""}`}><input type="radio" name="gender" value="male" defaultChecked={gender === "male"} className="hidden" />{t("search.men")}</label>
-            <label className={`flex-1 text-center py-2 text-sm ${gender === "female" ? "bg-teal text-ivory" : ""}`}><input type="radio" name="gender" value="female" defaultChecked={gender === "female"} className="hidden" />{t("search.women")}</label>
+          <div className="text-foreground font-body mb-2" style={{ fontSize: "14px", fontWeight: 500 }}>
+            {t("search.lookingFor")}
+          </div>
+          <div className="flex gap-3">
+            <label
+              className="flex-1 rounded-lg flex items-center justify-center font-body"
+              style={{
+                height: "44px",
+                cursor: "pointer",
+                border: gender === "female" ? "2px solid #0F3D3A" : "1.5px solid #E5DFD0",
+                background: gender === "female" ? "#F0F5F5" : "#F5F1E8",
+                fontWeight: gender === "female" ? 600 : 400,
+                color: gender === "female" ? "#0F3D3A" : "#6B665C",
+                fontSize: "14px",
+              }}
+            >
+              <input type="radio" name="gender" value="female" defaultChecked={gender === "female"} className="hidden" />
+              {t("search.women")}
+            </label>
+            <label
+              className="flex-1 rounded-lg flex items-center justify-center font-body"
+              style={{
+                height: "44px",
+                cursor: "pointer",
+                border: gender === "male" ? "2px solid #0F3D3A" : "1.5px solid #E5DFD0",
+                background: gender === "male" ? "#F0F5F5" : "#F5F1E8",
+                fontWeight: gender === "male" ? 600 : 400,
+                color: gender === "male" ? "#0F3D3A" : "#6B665C",
+                fontSize: "14px",
+              }}
+            >
+              <input type="radio" name="gender" value="male" defaultChecked={gender === "male"} className="hidden" />
+              {t("search.men")}
+            </label>
           </div>
         </div>
-        <label className="text-sm font-medium">{t("search.city")}<input name="city" defaultValue={city} className="mt-1 w-full border rounded-lg px-3 py-2.5 bg-white text-sm" /></label>
-        <button className="py-2.5 rounded-[10px] bg-teal text-ivory font-semibold text-sm">{t("search.apply")}</button>
+
+        <label className="block">
+          <span className="text-foreground font-body mb-2 block" style={{ fontSize: "14px", fontWeight: 500 }}>
+            {t("search.city")}
+          </span>
+          <input
+            name="city"
+            defaultValue={city}
+            className="bg-input rounded-lg px-4 w-full text-foreground text-base font-body"
+            style={{ height: "48px", border: "1.5px solid #E5DFD0" }}
+          />
+        </label>
+
+        <button
+          type="submit"
+          className="w-full bg-primary text-primary-foreground rounded-lg flex items-center justify-center font-body"
+          style={{ height: "50px", fontWeight: 600, fontSize: "15px" }}
+        >
+          {t("search.apply")}
+        </button>
       </form>
-      {(!results || results.length === 0) ? (
-        <p className="text-muted text-sm">{t("search.empty")}</p>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          {results.map((p) => (
-            <Link key={p.id} href={`/profile/${p.id}`} className="border rounded-xl p-3 flex gap-3 bg-white">
-              <div className="w-12 h-12 rounded-full flex-none bg-gradient-to-br from-teal to-[#1a5750]" />
-              <div>
-                <div className="font-semibold text-sm">{p.masked_name}, {p.age}</div>
-                <div className="text-xs text-muted">{p.city}</div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
+
+      {/* Results */}
+      <div className="flex-1 px-5 flex flex-col gap-3 pb-4">
+        {!results || results.length === 0 ? (
+          <p className="text-muted-foreground font-body text-sm">{t("search.empty")}</p>
+        ) : (
+          results.map((p) => <ProfileCard key={p.id} {...p} />)
+        )}
+      </div>
+
+      <BottomNav active="search" />
     </main>
   );
 }
