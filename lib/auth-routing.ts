@@ -7,7 +7,7 @@
 export function destinationForStatus(status: string | null | undefined): string {
   switch (status) {
     case "verified":
-      return "/search";
+      return "/home";
     case "pending_review":
     case "rejected":
       return "/pending";

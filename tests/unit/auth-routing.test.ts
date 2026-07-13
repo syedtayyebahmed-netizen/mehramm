@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { destinationForStatus } from "@/lib/auth-routing";
 
 describe("destinationForStatus", () => {
-  it("sends verified users into the app (search)", () => {
-    expect(destinationForStatus("verified")).toBe("/search");
+  it("sends verified users into the app (home)", () => {
+    expect(destinationForStatus("verified")).toBe("/home");
   });
   it("sends pending_review users to the pending screen", () => {
     expect(destinationForStatus("pending_review")).toBe("/pending");
