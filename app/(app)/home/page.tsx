@@ -35,9 +35,7 @@ export default async function Home() {
     <main className="font-body flex flex-col bg-background min-h-dvh">
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-12 pb-4" style={{ background: "#0F3D3A" }}>
-        <span className="text-primary-foreground font-headings" style={{ fontSize: "20px", fontWeight: 700 }}>
-          {t("Mehramm")}
-        </span>
+        <img src="/mehramm-logo.png" alt="Mehramm" style={{ width: "38px", height: "38px", objectFit: "contain" }} />
         <div className="flex items-center gap-3">
           {/* Notification bell — inert stub */}
           <button
