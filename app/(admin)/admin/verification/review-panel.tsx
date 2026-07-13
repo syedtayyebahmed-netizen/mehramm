@@ -3,7 +3,21 @@ import { useState } from "react";
 import { decideVerification } from "../actions";
 import { t } from "@/lib/i18n";
 
-type Applicant = { id: string; full_name: string | null; date_of_birth: string | null; gender: string | null; city: string | null; frontUrl: string; backUrl: string };
+type Applicant = {
+  id: string;
+  full_name: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
+  city: string | null;
+  father_name: string | null;
+  sect: string | null;
+  sub_lineage: string | null;
+  education: string | null;
+  profession: string | null;
+  family_intro: string | null;
+  frontUrl: string;
+  backUrl: string;
+};
 
 export function ReviewPanel({ applicant }: { applicant: Applicant }) {
   const [note, setNote] = useState("");
@@ -22,6 +36,20 @@ export function ReviewPanel({ applicant }: { applicant: Applicant }) {
         <div><div className="text-[10px] uppercase text-muted-foreground">{t("admin.submittedName")}</div>{applicant.full_name}</div>
         <div><div className="text-[10px] uppercase text-muted-foreground">DOB</div>{applicant.date_of_birth}</div>
         <div><div className="text-[10px] uppercase text-muted-foreground">City</div>{applicant.city}</div>
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-sm bg-[#faf9f5] border rounded p-3">
+        <div className="col-span-3 text-[10px] uppercase text-muted-foreground font-semibold">{t("Family background")}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Father's name")}</div>{applicant.father_name}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Sect")}</div>{applicant.sect}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Sub-lineage (Zaat)")}</div>{applicant.sub_lineage}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Education")}</div>{applicant.education}</div>
+        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Profession")}</div>{applicant.profession}</div>
+        {applicant.family_intro && (
+          <div className="col-span-3">
+            <div className="text-[10px] uppercase text-muted-foreground">{t("Family intro")}</div>
+            <p className="text-sm">{applicant.family_intro}</p>
+          </div>
+        )}
       </div>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note for audit trail…" className="border rounded p-2 text-sm" />
       <div className="flex gap-2">

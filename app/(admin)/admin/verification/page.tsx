@@ -4,7 +4,11 @@ import { t } from "@/lib/i18n";
 
 export default async function VerificationQueue() {
   const supabase = await createServerClient();
-  const { data: pending } = await supabase.from("profiles").select("id, full_name, date_of_birth, gender, city").eq("status", "pending_review").order("updated_at");
+  const { data: pending } = await supabase
+    .from("profiles")
+    .select("id, full_name, date_of_birth, gender, city, father_name, sect, sub_lineage, education, profession, family_intro")
+    .eq("status", "pending_review")
+    .order("updated_at");
   if (!pending || pending.length === 0) return <div className="p-8 text-muted-foreground">{t("admin.empty")}</div>;
 
   const first = pending[0];

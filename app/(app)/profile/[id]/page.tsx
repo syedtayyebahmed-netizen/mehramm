@@ -6,8 +6,19 @@ import { VerifiedBadge } from "@/components/verified-badge";
 export default async function ProfileDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createServerClient();
-  const { data: p } = await supabase.from("public_profiles").select("id, masked_name, age, city, gender").eq("id", id).single();
+  const { data: p } = await supabase
+    .from("public_profiles")
+    .select("id, masked_name, age, city, gender, sect, education, profession, sub_lineage, family_intro")
+    .eq("id", id)
+    .single();
   if (!p) notFound();
+
+  const details: { label: string; value: string }[] = [
+    { label: t("Sect"), value: p.sect ?? "" },
+    { label: t("Sub-lineage (Zaat)"), value: p.sub_lineage ?? "" },
+    { label: t("Education"), value: p.education ?? "" },
+    { label: t("Profession"), value: p.profession ?? "" },
+  ].filter((d) => d.value);
 
   return (
     <main className="font-body flex flex-col bg-background min-h-dvh">
@@ -82,10 +93,30 @@ export default async function ProfileDetail({ params }: { params: Promise<{ id: 
           <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{t("Age")}</span>
           <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{p.age} {t("yrs")}</span>
         </div>
-        <div className="flex items-center justify-between py-3 mb-4" style={{ borderBottom: "1px solid #E5DFD0" }}>
+        <div className="flex items-center justify-between py-3" style={{ borderBottom: "1px solid #E5DFD0" }}>
           <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{t("City")}</span>
           <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{p.city}</span>
         </div>
+
+        {details.map((d, i) => (
+          <div
+            key={d.label}
+            className="flex items-center justify-between py-3"
+            style={{ borderBottom: i < details.length - 1 ? "1px solid #E5DFD0" : "none" }}
+          >
+            <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{d.label}</span>
+            <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{d.value}</span>
+          </div>
+        ))}
+
+        {p.family_intro && (
+          <div className="rounded-xl p-4 mt-4" style={{ background: "#F5F1E8", border: "1px solid #E5DFD0" }}>
+            <p className="text-foreground font-body mb-2" style={{ fontSize: "13px", fontWeight: 600 }}>{t("Family background")}</p>
+            <p className="text-muted-foreground font-body" style={{ fontSize: "13px", lineHeight: "1.6" }}>{p.family_intro}</p>
+          </div>
+        )}
+
+        <div style={{ height: "16px" }}></div>
 
         {/* Actions — stubbed until contact requests ship (Phases 5–6) */}
         <button
