@@ -60,7 +60,20 @@ export async function submitCnic(formData: FormData) {
     profile_id: user.id, front_path: frontPath, back_path: backPath, cnic_number_hash: hash!, consent_at: new Date().toISOString(),
   });
   if (insert.error) {
-    if (insert.error.code === "23505") redirect("/onboarding/cnic?error=duplicate");
+    if (insert.error.code === "23505") {
+      // The caller may be re-submitting their OWN CNIC (they abandoned onboarding
+      // and returned, or are re-uploading after rejection). That's not fraud —
+      // continue the flow. A hash owned by a DIFFERENT member is filtered out by
+      // RLS (cnic_owner_select), so `own` is null there and we still block it.
+      const { data: own } = await supabase
+        .from("cnic_documents")
+        .select("id")
+        .eq("cnic_number_hash", hash!)
+        .eq("profile_id", user.id)
+        .maybeSingle();
+      if (own) redirect("/onboarding/family");
+      redirect("/onboarding/cnic?error=duplicate");
+    }
     redirect("/onboarding/cnic?error=generic");
   }
   redirect("/onboarding/family");
