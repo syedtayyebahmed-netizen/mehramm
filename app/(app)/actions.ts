@@ -1,6 +1,6 @@
 "use server";
 import { createServerClient } from "@/lib/supabase/server";
-import { basicDetailsSchema } from "@/lib/validation";
+import { basicDetailsSchema, familyBackgroundSchema, matchPreferencesSchema } from "@/lib/validation";
 import { redirect } from "next/navigation";
 import { hashCnic } from "@/lib/cnic";
 import { getEnv } from "@/lib/env";
@@ -63,6 +63,58 @@ export async function submitCnic(formData: FormData) {
     if (insert.error.code === "23505") redirect("/onboarding/cnic?error=duplicate");
     redirect("/onboarding/cnic?error=generic");
   }
+  redirect("/onboarding/family");
+}
+
+export async function saveFamilyBackground(formData: FormData) {
+  const parsed = familyBackgroundSchema.safeParse({
+    father_name: formData.get("father_name"),
+    sect: formData.get("sect"),
+    sub_lineage: formData.get("sub_lineage") ?? "",
+    education: formData.get("education"),
+    profession: formData.get("profession"),
+    family_intro: formData.get("family_intro") ?? "",
+  });
+  if (!parsed.success) redirect("/onboarding/family?error=1");
+  const supabase = await createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  await supabase.from("profiles").update({
+    father_name: parsed.data.father_name,
+    sect: parsed.data.sect,
+    sub_lineage: parsed.data.sub_lineage || null,
+    education: parsed.data.education,
+    profession: parsed.data.profession,
+    family_intro: parsed.data.family_intro || null,
+  }).eq("id", user.id);
+  redirect("/onboarding/preferences");
+}
+
+export async function saveMatchPreferences(formData: FormData) {
+  const parsed = matchPreferencesSchema.safeParse({
+    pref_looking_for: formData.get("pref_looking_for"),
+    pref_age_min: formData.get("pref_age_min"),
+    pref_age_max: formData.get("pref_age_max"),
+    pref_cities: formData.getAll("pref_cities"),
+    pref_sect: formData.get("pref_sect") ?? "",
+    pref_sub_lineage: formData.get("pref_sub_lineage") ?? "",
+    pref_min_education: formData.get("pref_min_education") ?? "",
+    pref_marital_status: formData.get("pref_marital_status") ?? "",
+  });
+  if (!parsed.success) redirect("/onboarding/preferences?error=1");
+  const supabase = await createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  await supabase.from("profiles").update({
+    pref_looking_for: parsed.data.pref_looking_for,
+    pref_age_min: parsed.data.pref_age_min,
+    pref_age_max: parsed.data.pref_age_max,
+    pref_cities: parsed.data.pref_cities ?? [],
+    pref_sect: parsed.data.pref_sect || null,
+    pref_sub_lineage: parsed.data.pref_sub_lineage || null,
+    pref_min_education: parsed.data.pref_min_education || null,
+    pref_marital_status: parsed.data.pref_marital_status || null,
+  }).eq("id", user.id);
   await supabase.from("profiles").update({ status: "pending_review" }).eq("id", user.id);
   redirect("/pending");
 }
