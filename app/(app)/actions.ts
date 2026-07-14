@@ -2,6 +2,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { basicDetailsSchema, familyBackgroundSchema, matchPreferencesSchema } from "@/lib/validation";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { hashCnic } from "@/lib/cnic";
 import { getEnv } from "@/lib/env";
 
@@ -130,4 +131,20 @@ export async function saveMatchPreferences(formData: FormData) {
   }).eq("id", user.id);
   await supabase.from("profiles").update({ status: "pending_review" }).eq("id", user.id);
   redirect("/pending");
+}
+
+export async function toggleShortlist(profileId: string) {
+  const supabase = await createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: existing } = await supabase.from("shortlists").select("profile_id").eq("member_id", user.id).eq("profile_id", profileId).maybeSingle();
+  if (existing) {
+    await supabase.from("shortlists").delete().eq("member_id", user.id).eq("profile_id", profileId);
+  } else {
+    await supabase.from("shortlists").insert({ member_id: user.id, profile_id: profileId });
+  }
+  revalidatePath("/shortlist");
+  revalidatePath("/home");
+  revalidatePath("/search");
+  revalidatePath(`/profile/${profileId}`);
 }
