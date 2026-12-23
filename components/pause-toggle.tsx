@@ -39,8 +39,8 @@ export function PauseToggle({ paused }: { paused: boolean }) {
           });
         }}
         className={cn(
-          "relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50",
-          isPaused ? "bg-ink" : "bg-track",
+          "relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50",
+          isPaused ? "bg-ink" : "bg-subtle",
         )}
       >
         <span
