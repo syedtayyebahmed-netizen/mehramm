@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Flag, X } from "lucide-react";
 import { decideVerification } from "../actions";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function ReviewPanel({
   familyIntro: string | null;
   next: { name: string; href: string } | null;
 }) {
+  const router = useRouter();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -47,6 +49,7 @@ export function ReviewPanel({
     try {
       await decideVerification(profileId, d, note);
       setNote("");
+      router.refresh();
     } catch {
       setFailed(true);
     } finally {
