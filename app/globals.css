@@ -24,8 +24,6 @@
   --color-warning-tint: #FEF3E2;
   --color-error: #B03A2E;
   --color-error-tint: #FCEBF0;
-  /* Temporary aliases for screens not yet restyled; Task 10 removes them. */
-  --color-ivory: var(--color-paper);
 
   /* DO NOT REMOVE: these radius variables are required by the theme editor. */
   --radius-sm: 6px;
