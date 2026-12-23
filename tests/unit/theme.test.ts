@@ -51,4 +51,18 @@ describe("Editorial Rose theme", () => {
   it("globals.css disables animations for reduced motion", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none/);
   });
+
+  it("aura and motion classes live in @layer components so utilities override them", () => {
+    const start = css.indexOf("@layer components");
+    expect(start).toBeGreaterThan(-1);
+    let depth = 0, end = -1;
+    for (let i = css.indexOf("{", start); i < css.length; i++) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}" && --depth === 0) { end = i; break; }
+    }
+    const block = css.slice(start, end);
+    for (const sel of [".aura {", ".aura-1 {", ".aura::after {", ".animate-drift {", ".animate-pulse-ring {"]) {
+      expect(block).toContain(sel);
+    }
+  });
 });
