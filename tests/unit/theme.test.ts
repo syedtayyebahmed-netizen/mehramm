@@ -42,6 +42,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   // Pending timeline / Draft saved
   ["success-strong", "paper", 4.5], ["success-strong", "surface", 4.5],
   ["error", "surface", 4.5], ["subtle", "surface", 4.5], ["rose-strong", "paper", 4.5],
+  // Home / My profile: nudge card text (white 80% over ink), chip text on surface
+  ["#D1D0D1", "ink", 4.5], ["body", "surface", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {

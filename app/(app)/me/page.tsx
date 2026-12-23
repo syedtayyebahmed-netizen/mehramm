@@ -3,6 +3,11 @@ import { createServerClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { BottomNav } from "@/components/bottom-nav";
+import { AuraAvatar } from "@/components/aura-avatar";
+import { DetailCard } from "@/components/detail-card";
+import { PauseToggle } from "@/components/pause-toggle";
+import { Note } from "@/components/ui/note";
+import { COMPLETION_FIELDS, COMPLETION_PROMPTS, profileCompletion } from "@/lib/profile-completion";
 
 const GENDER_LABELS: Record<string, string> = { male: "Male", female: "Female" };
 const MARITAL_LABELS: Record<string, string> = {
@@ -38,130 +43,93 @@ export default async function MyProfile() {
   // Owner-only read: this ALWAYS filters to the caller's own id. Never query another member's row here.
   const { data: me } = await supabase
     .from("profiles")
-    .select(
-      "full_name, date_of_birth, gender, marital_status, city, account_type, status, sect, education, profession, sub_lineage, family_intro, father_name"
-    )
+    .select(`account_type, status, sub_lineage, is_paused, ${COMPLETION_FIELDS.join(", ")}`)
     .eq("id", user.id)
-    .single();
+    .single<Record<string, string | boolean | null>>();
 
-  const age = me?.date_of_birth ? calcAge(me.date_of_birth) : null;
+  const str = (k: string) => (typeof me?.[k] === "string" ? (me[k] as string) : null);
+  const dob = str("date_of_birth");
+  const age = dob ? calcAge(dob) : null;
   const isVerified = me?.status === "verified";
+  const isPaused = me?.is_paused === true;
+  const fields = Object.fromEntries(COMPLETION_FIELDS.map((f) => [f, str(f)]));
+  const { percent, firstMissing } = profileCompletion(fields);
 
-  const basicRows: { label: string; value: string }[] = [
-    { label: t("Age"), value: age != null ? `${age} ${t("yrs")}` : "" },
-    { label: t("City"), value: me?.city ?? "" },
-    { label: t("Gender"), value: me?.gender ? GENDER_LABELS[me.gender] ?? me.gender : "" },
-    { label: t("Marital Status"), value: me?.marital_status ? MARITAL_LABELS[me.marital_status] ?? me.marital_status : "" },
-    { label: t("Account Type"), value: me?.account_type ? ACCOUNT_TYPE_LABELS[me.account_type] ?? me.account_type : "" },
-  ].filter((r) => r.value);
-
-  const familyRows: { label: string; value: string }[] = [
-    { label: t("Sect"), value: me?.sect ?? "" },
-    { label: t("Sub-lineage (Zaat)"), value: me?.sub_lineage ?? "" },
-    { label: t("Education"), value: me?.education ?? "" },
-    { label: t("Profession"), value: me?.profession ?? "" },
-    { label: t("Father's Name"), value: me?.father_name ?? "" },
-  ].filter((r) => r.value);
+  const gender = str("gender");
+  const marital = str("marital_status");
+  const accountType = str("account_type");
+  const aboutRows: [string, string | null][] = [
+    [t("Age"), age != null ? `${age} ${t("yrs")}` : null],
+    [t("City"), str("city")],
+    [t("Gender"), gender ? t(GENDER_LABELS[gender] ?? gender) : null],
+    [t("Marital Status"), marital ? t(MARITAL_LABELS[marital] ?? marital) : null],
+    [t("Account Type"), accountType ? t(ACCOUNT_TYPE_LABELS[accountType] ?? accountType) : null],
+  ];
+  const familyRows: [string, string | null][] = [
+    [t("Sect"), str("sect")],
+    [t("Sub-lineage (Zaat)"), str("sub_lineage")],
+    [t("Education"), str("education")],
+    [t("Profession"), str("profession")],
+    [t("Father's Name"), str("father_name")],
+  ];
+  const familyIntro = str("family_intro");
+  const fullName = str("full_name");
 
   return (
-    <main className="font-body flex flex-col bg-background min-h-dvh">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-12 pb-3" style={{ background: "#0F3D3A" }}>
-        <div style={{ width: "44px" }}></div>
-        <span className="text-primary-foreground font-headings" style={{ fontWeight: 600, fontSize: "16px" }}>
-          {t("My Profile")}
-        </span>
-        <div style={{ width: "44px" }}></div>
-      </div>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-paper px-[22px] pb-6 pt-10 font-body">
+      <div className="text-[15px] font-semibold text-ink">{t("My Profile")}</div>
 
-      {/* Hero */}
-      <div className="flex flex-col items-center py-8" style={{ background: "#0F3D3A" }}>
+      <div className="mt-3 text-center">
         <div
-          className="rounded-full flex items-center justify-center mb-4"
-          style={{ width: "96px", height: "96px", background: "rgba(255,255,255,0.08)", border: "2px solid rgba(255,255,255,0.15)" }}
+          role="img"
+          aria-label={`${percent}%`}
+          className="mx-auto h-[104px] w-[104px] rounded-full p-1"
+          style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, #E6DDD6 0)` }}
         >
-          <div
-            className="rounded-full flex items-center justify-center"
-            style={{ width: "72px", height: "72px", background: "rgba(15,61,58,0.6)", border: "1.5px solid rgba(255,255,255,0.2)" }}
-          >
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="8" r="4" fill="#FAF6EC" opacity="0.8" />
-              <path d="M4 20c0-4 3.58-6 8-6s8 2 8 6" fill="#FAF6EC" opacity="0.6" />
-            </svg>
-          </div>
+          <AuraAvatar id={user.id} masked={fullName} size="round" className="h-full w-full border-4 border-paper text-[40px]" />
         </div>
-        <div className="flex items-center gap-2 mb-1">
-          {me?.full_name && (
-            <span className="text-primary-foreground font-headings" style={{ fontSize: "22px", fontWeight: 700 }}>
-              {me.full_name}
+        {fullName ? (
+          <div className="mt-3 truncate text-[22px] font-semibold tracking-[-0.7px] text-ink">{fullName}</div>
+        ) : null}
+        <div className="mt-2 flex justify-center gap-1.5">
+          {isVerified ? <VerifiedBadge size="md" /> : null}
+          {accountType ? (
+            <span className="rounded-full bg-surface px-2.5 py-[5px] text-[11.5px] text-body shadow-[inset_0_0_0_1px_var(--color-line)]">
+              {t(ACCOUNT_TYPE_LABELS[accountType] ?? accountType)}
             </span>
-          )}
-          {isVerified && <VerifiedBadge size="sm" />}
+          ) : null}
         </div>
-        {(age != null || me?.city) && (
-          <span className="text-primary-foreground font-body opacity-75" style={{ fontSize: "14px" }}>
-            {[age != null ? `${age} ${t("yrs")}` : null, me?.city ?? null].filter(Boolean).join(" · ")}
-          </span>
-        )}
       </div>
 
-      {/* Curved divider */}
-      <div style={{ background: "#0F3D3A", height: "20px", position: "relative" }}>
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "20px", background: "#FAF6EC", borderRadius: "20px 20px 0 0" }}></div>
-      </div>
+      <div className="mt-4 flex flex-col gap-2.5">
+        {percent < 100 && firstMissing ? (
+          <div className="rounded-[22px] bg-ink p-4 text-white">
+            <div className="text-[13.5px] font-semibold">
+              {t("Profile")} {percent}% {t("complete")}
+            </div>
+            <div className="mt-0.5 text-[11.5px] text-white/80">{t(COMPLETION_PROMPTS[firstMissing])}</div>
+            <div className="mt-2.5 h-[5px] rounded-full bg-white/15">
+              <div className="h-full rounded-full bg-rose" style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+        ) : null}
 
-      <div className="flex-1 px-5 pb-6" style={{ background: "#FAF6EC" }}>
-        {/* Read-only note */}
-        <div className="rounded-xl px-4 py-3 mb-5 flex items-start gap-3" style={{ background: "#F0F5F5", border: "1px solid #C5D9D7" }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style={{ marginTop: "1px", flexShrink: 0 }}>
-            <circle cx="12" cy="12" r="10" stroke="#0F3D3A" strokeWidth="1.5" />
-            <path d="M12 8v4M12 16h.01" stroke="#0F3D3A" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <p className="text-primary font-body" style={{ fontSize: "13px", lineHeight: "1.5" }}>
-            {t("This is how your profile appears. Editing isn't available yet.")}
-          </p>
+        <DetailCard title={t("About")} rows={aboutRows} />
+        <DetailCard title={t("Family")} rows={familyRows} />
+        {familyIntro ? (
+          <section className="rounded-3xl bg-surface p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.3px] text-subtle">{t("Family background")}</h2>
+            <p className="mt-2 text-[13.5px] leading-[1.6] text-body">{familyIntro}</p>
+          </section>
+        ) : null}
+
+        <div className="rounded-3xl bg-surface px-4">
+          <PauseToggle paused={isPaused} />
         </div>
-
-        {/* Basic details */}
-        {basicRows.map((row, i) => (
-          <div
-            key={row.label}
-            className="flex items-center justify-between py-3"
-            style={{ borderBottom: i < basicRows.length - 1 ? "1px solid #E5DFD0" : "none" }}
-          >
-            <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{row.label}</span>
-            <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{row.value}</span>
-          </div>
-        ))}
-
-        {familyRows.length > 0 && (
-          <>
-            <p className="text-foreground font-headings mt-5 mb-1" style={{ fontSize: "16px", fontWeight: 700 }}>
-              {t("Family")}
-            </p>
-            {familyRows.map((row, i) => (
-              <div
-                key={row.label}
-                className="flex items-center justify-between py-3"
-                style={{ borderBottom: i < familyRows.length - 1 ? "1px solid #E5DFD0" : "none" }}
-              >
-                <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{row.label}</span>
-                <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{row.value}</span>
-              </div>
-            ))}
-          </>
-        )}
-
-        {me?.family_intro && (
-          <div className="rounded-xl p-4 mt-4" style={{ background: "#F5F1E8", border: "1px solid #E5DFD0" }}>
-            <p className="text-foreground font-body mb-2" style={{ fontSize: "13px", fontWeight: 600 }}>{t("Family background")}</p>
-            <p className="text-muted-foreground font-body" style={{ fontSize: "13px", lineHeight: "1.6" }}>{me.family_intro}</p>
-          </div>
-        )}
-
-        <div style={{ height: "16px" }}></div>
+        {isPaused ? <Note tone="sand">{t("Your profile is hidden from search while paused")}</Note> : null}
       </div>
 
+      <div className="h-24" />
       <BottomNav active="profile" />
     </main>
   );

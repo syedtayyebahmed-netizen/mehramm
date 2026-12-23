@@ -155,3 +155,19 @@ export async function setShortlisted(profileId: string, save: boolean): Promise<
     return { ok: false };
   }
 }
+
+export async function setPaused(paused: boolean): Promise<{ ok: boolean }> {
+  try {
+    if (typeof paused !== "boolean") return { ok: false };
+    const supabase = await createServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { ok: false };
+    const { error } = await supabase.from("profiles").update({ is_paused: paused }).eq("id", user.id);
+    if (error) return { ok: false };
+    revalidatePath("/me");
+    revalidatePath("/home");
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
