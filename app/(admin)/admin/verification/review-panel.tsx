@@ -1,62 +1,110 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { Check, Flag, X } from "lucide-react";
 import { decideVerification } from "../actions";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { t } from "@/lib/i18n";
 
-type Applicant = {
-  id: string;
-  full_name: string | null;
-  date_of_birth: string | null;
-  gender: string | null;
-  city: string | null;
-  father_name: string | null;
-  sect: string | null;
-  sub_lineage: string | null;
-  education: string | null;
-  profession: string | null;
-  family_intro: string | null;
+type Fact = { label: string; value: string | null };
+
+function CnicImage({ src, label }: { src: string; label: string }) {
+  return (
+    <div className="relative h-[150px] overflow-hidden rounded-2xl bg-sand">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={label} className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full items-center justify-center text-[13px] text-subtle">{t("No document uploaded")}</div>
+      )}
+      <span className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-3 py-1 text-xs font-medium text-white">{label}</span>
+    </div>
+  );
+}
+
+export function ReviewPanel({
+  profileId,
+  frontUrl,
+  backUrl,
+  facts,
+  familyIntro,
+  next,
+}: {
+  profileId: string;
   frontUrl: string;
   backUrl: string;
-};
-
-export function ReviewPanel({ applicant }: { applicant: Applicant }) {
+  facts: Fact[];
+  familyIntro: string | null;
+  next: { name: string; href: string } | null;
+}) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   async function decide(d: "approved" | "rejected" | "flagged") {
-    setBusy(true); await decideVerification(applicant.id, d, note); setBusy(false); setNote("");
+    setBusy(true);
+    setFailed(false);
+    try {
+      await decideVerification(profileId, d, note);
+      setNote("");
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   }
   return (
-    <div className="p-6 flex flex-col gap-4">
-      <h2 className="font-headings text-lg">{applicant.full_name}</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <img src={applicant.frontUrl} alt="CNIC front" className="h-40 object-cover rounded border" />
-        <img src={applicant.backUrl} alt="CNIC back" className="h-40 object-cover rounded border" />
+    <>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <CnicImage src={frontUrl} label={t("CNIC — Front")} />
+        <CnicImage src={backUrl} label={t("CNIC — Back")} />
       </div>
-      <div className="grid grid-cols-3 gap-2 text-sm bg-[#faf9f5] border rounded p-3">
-        <div><div className="text-[10px] uppercase text-muted-foreground">{t("admin.submittedName")}</div>{applicant.full_name}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">DOB</div>{applicant.date_of_birth}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">City</div>{applicant.city}</div>
+      <dl className="mt-3.5 grid grid-cols-4 gap-2">
+        {facts
+          .filter((f) => f.value)
+          .map((f) => (
+            <div key={f.label} className="min-w-0 rounded-[14px] bg-surface px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+              <dt className="text-[11px] text-subtle">{f.label}</dt>
+              <dd className="mt-0.5 truncate text-[13.5px] font-semibold">{f.value}</dd>
+            </div>
+          ))}
+      </dl>
+      {familyIntro ? (
+        <div className="mt-2 rounded-[14px] bg-surface px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <div className="text-[11px] text-subtle">{t("Family intro")}</div>
+          <p className="mt-0.5 text-[13px]">{familyIntro}</p>
+        </div>
+      ) : null}
+      <Field label={t("admin.note")} htmlFor="reviewer-note">
+        <textarea
+          id="reviewer-note"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={t("Internal note, not shown to the member")}
+        />
+      </Field>
+      {failed ? (
+        <p role="alert" className="mt-2 text-[12.5px] text-error">{t("Could not save the decision. Try again.")}</p>
+      ) : null}
+      <div className="mt-auto flex items-center gap-2.5 pt-4">
+        <Button size="sm" disabled={busy} onClick={() => decide("approved")} className="bg-success-strong px-7 hover:bg-success-strong/90">
+          <Check size={16} aria-hidden="true" />
+          {t("admin.approve")}
+        </Button>
+        <Button size="sm" variant="white" disabled={busy} onClick={() => decide("rejected")} className="px-6 text-error">
+          <X size={16} aria-hidden="true" />
+          {t("admin.reject")}
+        </Button>
+        <Button size="sm" variant="white" disabled={busy} onClick={() => decide("flagged")} className="px-[22px]">
+          <Flag size={16} aria-hidden="true" />
+          {t("admin.flag")}
+        </Button>
+        {next ? (
+          <Link href={next.href} className="ml-auto truncate text-xs text-subtle underline-offset-2 hover:underline">
+            {`${t("Next:")} ${next.name} →`}
+          </Link>
+        ) : null}
       </div>
-      <div className="grid grid-cols-3 gap-2 text-sm bg-[#faf9f5] border rounded p-3">
-        <div className="col-span-3 text-[10px] uppercase text-muted-foreground font-semibold">{t("Family background")}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Father's name")}</div>{applicant.father_name}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Sect")}</div>{applicant.sect}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Sub-lineage (Zaat)")}</div>{applicant.sub_lineage}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Education")}</div>{applicant.education}</div>
-        <div><div className="text-[10px] uppercase text-muted-foreground">{t("Profession")}</div>{applicant.profession}</div>
-        {applicant.family_intro && (
-          <div className="col-span-3">
-            <div className="text-[10px] uppercase text-muted-foreground">{t("Family intro")}</div>
-            <p className="text-sm">{applicant.family_intro}</p>
-          </div>
-        )}
-      </div>
-      <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note for audit trail…" className="border rounded p-2 text-sm" />
-      <div className="flex gap-2">
-        <button disabled={busy} onClick={() => decide("approved")} className="flex-1 py-2.5 rounded bg-primary text-white font-semibold">{t("admin.approve")}</button>
-        <button disabled={busy} onClick={() => decide("rejected")} className="flex-1 py-2.5 rounded border border-error/40 text-error font-semibold">{t("admin.reject")}</button>
-        <button disabled={busy} onClick={() => decide("flagged")} className="flex-1 py-2.5 rounded border border-warning/40 text-warning font-semibold">{t("admin.flag")}</button>
-      </div>
-    </div>
+    </>
   );
 }

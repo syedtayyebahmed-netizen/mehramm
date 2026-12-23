@@ -49,6 +49,10 @@ const pairs: [fg: string, bg: string, min: number][] = [
   // Composite = 0.8*ink(#17131A) + 0.2*#FFF0C2:
   //   R 0.8*23+0.2*255=69.4->69 (45), G 0.8*19+0.2*240=63.2->63 (3F), B 0.8*26+0.2*194=59.6->60 (3C) => #453F3C
   ["#FFFFFF", "#453F3C", 4.5],
+  // Admin console: inactive sidebar links (white 70% over ink = #B9B8BA), active link (white on white/10 over ink = #2E2B31),
+  // queue wait time on a selected (surface) row, rejected chip on error-tint
+  ["#B9B8BA", "ink", 4.5], ["#FFFFFF", "#2E2B31", 4.5],
+  ["warning-strong", "surface", 4.5], ["error", "error-tint", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {
