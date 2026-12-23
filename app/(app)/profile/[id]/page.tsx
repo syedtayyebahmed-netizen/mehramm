@@ -1,8 +1,26 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
-import { VerifiedBadge } from "@/components/verified-badge";
+import { auraPalette, initialsFromMasked } from "@/lib/aura";
+import { cn } from "@/lib/utils";
 import { ShortlistButton } from "@/components/shortlist-button";
+import { FactTiles } from "@/components/fact-tiles";
+import { Note } from "@/components/ui/note";
+import { Button } from "@/components/ui/button";
+
+const lockIcon = (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 018 0v3" />
+  </svg>
+);
+
+const shieldIcon = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3l7 3.2v5.6c0 4.5-3 7.9-7 9.2-4-1.3-7-4.7-7-9.2V6.2z" />
+  </svg>
+);
 
 export default async function ProfileDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,149 +38,76 @@ export default async function ProfileDetail({ params }: { params: Promise<{ id: 
     ? await supabase.from("shortlists").select("profile_id").eq("member_id", user.id).eq("profile_id", id).maybeSingle()
     : { data: null };
 
-  const details: { label: string; value: string }[] = [
-    { label: t("Sect"), value: p.sect ?? "" },
-    { label: t("Sub-lineage (Zaat)"), value: p.sub_lineage ?? "" },
-    { label: t("Education"), value: p.education ?? "" },
-    { label: t("Profession"), value: p.profession ?? "" },
-  ].filter((d) => d.value);
+  const title = [p.masked_name, p.age != null ? String(p.age) : null].filter(Boolean).join(", ") || t("Member");
+  const where = [p.city, p.profession].filter(Boolean).join(" · ");
 
   return (
-    <main className="font-body flex flex-col bg-background min-h-dvh">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-12 pb-3" style={{ background: "#0F3D3A" }}>
-        <button
-          type="button"
-          aria-hidden="true"
-          tabIndex={-1}
-          className="flex items-center justify-center"
-          style={{ width: "44px", height: "44px" }}
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-paper font-body">
+      {/* Hero aura */}
+      <div className={cn("aura relative grid h-[300px] shrink-0 place-items-center", `aura-${auraPalette(id)}`)}>
+        <Link
+          href="/search"
+          aria-label={t("Back")}
+          className="absolute left-5 top-12 z-10 flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/40 bg-ink/80 text-white backdrop-blur-md"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M19 12H5M11 6l-6 6 6 6" stroke="#FAF6EC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
-        </button>
-        <span className="text-primary-foreground font-headings" style={{ fontWeight: 600, fontSize: "16px" }}>
-          {t("Profile")}
-        </span>
-        <div style={{ width: "44px" }}></div>
-      </div>
-
-      {/* Profile hero — privacy state */}
-      <div className="flex flex-col items-center py-8" style={{ background: "#0F3D3A" }}>
-        <div
-          className="rounded-full flex items-center justify-center mb-4"
-          style={{ width: "96px", height: "96px", background: "rgba(255,255,255,0.08)", border: "2px solid rgba(255,255,255,0.15)" }}
-        >
-          <div
-            className="rounded-full flex items-center justify-center"
-            style={{ width: "72px", height: "72px", background: "rgba(15,61,58,0.6)", border: "1.5px solid rgba(255,255,255,0.2)" }}
-          >
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7L12 2z" fill="#FAF6EC" opacity="0.15" stroke="#FAF6EC" strokeWidth="1.5" />
-              <rect x="8" y="11" width="8" height="7" rx="1.5" fill="#FAF6EC" opacity="0.7" />
-              <path d="M10 11V9a2 2 0 014 0v2" stroke="#FAF6EC" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
-            </svg>
-          </div>
-        </div>
-        <div className="text-primary-foreground font-body opacity-75 mb-2" style={{ fontSize: "12px" }}>
-          {t("profile.protected")}
-        </div>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-primary-foreground font-headings" style={{ fontSize: "22px", fontWeight: 700 }}>
-            {p.masked_name}
-          </span>
-          <VerifiedBadge size="sm" />
-        </div>
-        <span className="text-primary-foreground font-body opacity-75" style={{ fontSize: "14px" }}>
-          {p.age} yrs · {p.city}
-        </span>
-      </div>
-
-      {/* Curved divider */}
-      <div style={{ background: "#0F3D3A", height: "20px", position: "relative" }}>
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "20px", background: "#FAF6EC", borderRadius: "20px 20px 0 0" }}></div>
-      </div>
-
-      <div className="flex-1 px-5 pb-6" style={{ background: "#FAF6EC" }}>
-        {/* Privacy note */}
-        <div className="rounded-xl px-4 py-3 mb-5 flex items-start gap-3" style={{ background: "#F0F5F5", border: "1px solid #C5D9D7" }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style={{ marginTop: "1px", flexShrink: 0 }}>
-            <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7L12 2z" fill="#0F3D3A" opacity="0.2" stroke="#0F3D3A" strokeWidth="1.5" />
-          </svg>
-          <p className="text-primary font-body" style={{ fontSize: "13px", lineHeight: "1.5" }}>
-            {t("profile.privacyNote")}
-          </p>
-        </div>
-
-        {/* Details — only fields we store */}
-        <div className="flex items-center justify-between py-3" style={{ borderBottom: "1px solid #E5DFD0" }}>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{t("Age")}</span>
-          <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{p.age} {t("yrs")}</span>
-        </div>
-        <div className="flex items-center justify-between py-3" style={{ borderBottom: "1px solid #E5DFD0" }}>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{t("City")}</span>
-          <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{p.city}</span>
-        </div>
-
-        {details.map((d, i) => (
-          <div
-            key={d.label}
-            className="flex items-center justify-between py-3"
-            style={{ borderBottom: i < details.length - 1 ? "1px solid #E5DFD0" : "none" }}
-          >
-            <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{d.label}</span>
-            <span className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>{d.value}</span>
-          </div>
-        ))}
-
-        {p.family_intro && (
-          <div className="rounded-xl p-4 mt-4" style={{ background: "#F5F1E8", border: "1px solid #E5DFD0" }}>
-            <p className="text-foreground font-body mb-2" style={{ fontSize: "13px", fontWeight: 600 }}>{t("Family background")}</p>
-            <p className="text-muted-foreground font-body" style={{ fontSize: "13px", lineHeight: "1.6" }}>{p.family_intro}</p>
+        </Link>
+        {user?.id !== id && (
+          <div className="absolute right-5 top-12 z-10">
+            <ShortlistButton profileId={id} isSaved={!!sl} />
           </div>
         )}
+        <span className="relative z-10 mt-2.5 font-serif text-[96px] leading-none tracking-[1px] text-white/95">
+          {initialsFromMasked(p.masked_name)}
+        </span>
+        <span className="absolute bottom-11 left-1/2 z-10 flex max-w-[90%] -translate-x-1/2 items-center gap-[5px] rounded-full border border-white/40 bg-ink/80 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+          {lockIcon}
+          <span className="truncate">{t("profile.protected")}</span>
+        </span>
+      </div>
 
-        <div style={{ height: "16px" }}></div>
+      <div className="relative z-20 -mt-[26px] flex-1 rounded-t-[28px] bg-paper px-[22px] pb-8 pt-[22px]">
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="min-w-0 truncate font-serif text-[27px] leading-[1.1] tracking-tight text-ink">{title}</h1>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-strong text-white" title={t("Verified")}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            <span className="sr-only">{t("Verified")}</span>
+          </span>
+        </div>
+        {where ? <div className="mt-1 truncate text-[13.5px] text-subtle">{where}</div> : null}
+
+        <div className="mt-4">
+          <FactTiles sect={p.sect} sub_lineage={p.sub_lineage} education={p.education} profession={p.profession} />
+        </div>
+
+        {p.family_intro ? (
+          <section className="mt-[18px]">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.3px] text-subtle">{t("Family background")}</h2>
+            <p className="mt-2 font-serif text-[19px] leading-[1.35] text-ink">&ldquo;{p.family_intro}&rdquo;</p>
+          </section>
+        ) : null}
+
+        <div className="mt-[18px]">
+          <Note tone="sand" icon={shieldIcon}>
+            {t("profile.privacyNote")}
+          </Note>
+        </div>
 
         {/* Actions — stubbed until contact requests ship (Phases 5–6) */}
-        <button
-          type="button"
-          disabled
-          className="w-full bg-primary text-primary-foreground rounded-xl flex items-center justify-center font-body mb-3 opacity-40"
-          style={{ height: "54px", fontWeight: 600, fontSize: "16px" }}
-        >
-          {t("Send Contact Request")}
-        </button>
-        <div className="flex gap-3">
-          <div
-            className="rounded-xl flex items-center justify-center"
-            style={{ width: "48px", height: "48px", border: "1.5px solid #E5DFD0", background: "#F5F1E8" }}
-          >
-            {user?.id !== id && <ShortlistButton profileId={id} isSaved={!!sl} />}
-          </div>
-          <button
-            type="button"
-            disabled
-            className="flex-1 rounded-xl flex items-center justify-center gap-2 font-body opacity-40"
-            style={{ height: "48px", border: "1.5px solid #E5DFD0", background: "#F5F1E8", color: "#6B665C", fontSize: "14px", fontWeight: 500 }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#6B665C" strokeWidth="1.5" />
-              <path d="M12 9v4M12 17h.01" stroke="#6B665C" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+        <div className="mt-5">
+          <Button type="button" variant="rose" disabled>
+            {t("Send Contact Request")}
+          </Button>
+        </div>
+        <div className="mt-3 flex justify-center gap-[18px] text-xs text-subtle">
+          <button type="button" disabled className="min-h-9 px-2 opacity-60">
             {t("Report")}
           </button>
-          <button
-            type="button"
-            disabled
-            className="flex-1 rounded-xl flex items-center justify-center gap-2 font-body opacity-40"
-            style={{ height: "48px", border: "1.5px solid #E5DFD0", background: "#F5F1E8", color: "#6B665C", fontSize: "14px", fontWeight: 500 }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="#6B665C" strokeWidth="1.5" />
-              <path d="M4.93 4.93l14.14 14.14" stroke="#6B665C" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+          <button type="button" disabled className="min-h-9 px-2 opacity-60">
             {t("Block")}
           </button>
         </div>
