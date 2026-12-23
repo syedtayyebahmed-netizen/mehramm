@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 import { ProfileCard } from "@/components/profile-card";
+import { countVisibleSaved } from "@/lib/shortlist";
 import { BottomNav } from "@/components/bottom-nav";
 
 export default async function Home() {
@@ -32,12 +33,9 @@ export default async function Home() {
   const { data: recommended } = await recommendedQuery;
 
   const { data: saved } = await supabase.from("shortlists").select("profile_id").eq("member_id", user.id);
-  const { count } = await supabase
-    .from("shortlists")
-    .select("*", { count: "exact", head: true })
-    .eq("member_id", user.id);
-  const savedCount = count ?? 0;
-  const savedSet = new Set((saved ?? []).map((s) => s.profile_id));
+  const savedIds = (saved ?? []).map((s) => s.profile_id);
+  const savedCount = await countVisibleSaved(supabase, savedIds);
+  const savedSet = new Set(savedIds);
 
   return (
     <main className="font-body flex flex-col bg-background min-h-dvh">
@@ -200,7 +198,7 @@ export default async function Home() {
         </div>
         <div className="rounded-xl p-4 mb-2" style={{ background: "#F5F1E8", border: "1px solid #E5DFD0" }}>
           <p className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>
-            {savedCount > 0 ? `${savedCount} ${t("profiles saved")}` : t("No saved profiles yet")}
+            {savedCount === 0 ? t("No saved profiles yet") : savedCount === 1 ? `1 ${t("profile saved")}` : `${savedCount} ${t("profiles saved")}`}
           </p>
         </div>
 

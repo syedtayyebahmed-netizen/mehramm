@@ -2,6 +2,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { basicDetailsSchema, familyBackgroundSchema, matchPreferencesSchema } from "@/lib/validation";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { hashCnic } from "@/lib/cnic";
 import { getEnv } from "@/lib/env";
@@ -133,18 +134,24 @@ export async function saveMatchPreferences(formData: FormData) {
   redirect("/pending");
 }
 
-export async function toggleShortlist(profileId: string) {
-  const supabase = await createServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const { data: existing } = await supabase.from("shortlists").select("profile_id").eq("member_id", user.id).eq("profile_id", profileId).maybeSingle();
-  if (existing) {
-    await supabase.from("shortlists").delete().eq("member_id", user.id).eq("profile_id", profileId);
-  } else {
-    await supabase.from("shortlists").insert({ member_id: user.id, profile_id: profileId });
+export async function setShortlisted(profileId: string, save: boolean): Promise<{ ok: boolean }> {
+  try {
+    if (!z.string().uuid().safeParse(profileId).success) return { ok: false };
+    const supabase = await createServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { ok: false };
+    const { data: me, error: meErr } = await supabase.from("profiles").select("status").eq("id", user.id).single();
+    if (meErr || me?.status !== "verified") return { ok: false };
+    const res = save
+      ? await supabase.from("shortlists").upsert({ member_id: user.id, profile_id: profileId }, { onConflict: "member_id,profile_id", ignoreDuplicates: true })
+      : await supabase.from("shortlists").delete().eq("member_id", user.id).eq("profile_id", profileId);
+    if (res.error) return { ok: false };
+    revalidatePath("/shortlist");
+    revalidatePath("/home");
+    revalidatePath("/search");
+    revalidatePath(`/profile/${profileId}`);
+    return { ok: true };
+  } catch {
+    return { ok: false };
   }
-  revalidatePath("/shortlist");
-  revalidatePath("/home");
-  revalidatePath("/search");
-  revalidatePath(`/profile/${profileId}`);
 }

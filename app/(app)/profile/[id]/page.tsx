@@ -139,7 +139,7 @@ export default async function ProfileDetail({ params }: { params: Promise<{ id: 
             className="rounded-xl flex items-center justify-center"
             style={{ width: "48px", height: "48px", border: "1.5px solid #E5DFD0", background: "#F5F1E8" }}
           >
-            <ShortlistButton profileId={id} isSaved={!!sl} />
+            {user?.id !== id && <ShortlistButton profileId={id} isSaved={!!sl} />}
           </div>
           <button
             type="button"
