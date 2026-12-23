@@ -58,14 +58,13 @@ export default async function Pending() {
           </div>
         </div>
         <div className="mt-6">
-          <Headline>{t("pending.title")}</Headline>
+          <Headline>{rejected ? t("We couldn't verify your profile") : t("pending.title")}</Headline>
         </div>
-        <p className="mx-auto mt-2.5 max-w-[300px] text-[13.5px] leading-normal text-subtle">{t("pending.body")}</p>
+        <p className="mx-auto mt-2.5 max-w-[300px] text-[13.5px] leading-normal text-subtle">{rejected ? t("pending.rejected") : t("pending.body")}</p>
       </div>
 
       {rejected && (
         <div className="mt-5 flex flex-col gap-3" role="alert">
-          <Note tone="rose">{t("pending.rejected")}</Note>
           <Link href="/onboarding/cnic" className={buttonVariants({ variant: "rose" })}>
             {t("pending.reupload")}
           </Link>

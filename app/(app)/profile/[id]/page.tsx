@@ -70,7 +70,7 @@ export default async function ProfileDetail({ params }: { params: Promise<{ id: 
 
       <div className="relative z-20 -mt-[26px] flex-1 rounded-t-[28px] bg-paper px-[22px] pb-8 pt-[22px]">
         <div className="flex min-w-0 items-center gap-2">
-          <h1 className="min-w-0 truncate font-serif text-[27px] leading-[1.1] tracking-tight text-ink">{title}</h1>
+          <h1 className="min-w-0 truncate font-sans text-[27px] font-semibold leading-[1.06] tracking-[-1.3px] text-ink">{title}</h1>
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-strong text-white" title={t("Verified")}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12.5l4.5 4.5L19 7.5" />

@@ -56,6 +56,7 @@
   "search.apply": "Apply Filters",
   "search.empty": "No profiles match these filters — try widening your search.",
   "search.matchCount": "profiles match",
+  "search.matchCountOne": "profile matches",
   "profile.protected": "Photo hidden \u00b7 shared only when you both agree",
   "profile.privacyNote": "Full name and contact details are shared only after both sides accept a contact request. Photos need a separate request that both sides accept.",
   "history.approved": "Approved",

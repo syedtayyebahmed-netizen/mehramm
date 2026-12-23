@@ -49,10 +49,10 @@ export function ReviewPanel({
     try {
       await decideVerification(profileId, d, note);
       setNote("");
+      // Stay busy after success: the keyed remount of the next applicant resets it.
       router.refresh();
     } catch {
       setFailed(true);
-    } finally {
       setBusy(false);
     }
   }

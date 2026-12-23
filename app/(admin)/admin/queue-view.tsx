@@ -99,7 +99,7 @@ export async function QueueView({ view, selectedId }: { view: "verification" | "
       <div className="flex min-w-0 flex-1 flex-col px-[26px] py-[22px]">
         <div className="flex items-center gap-3">
           <div className="min-w-0">
-            <div className="text-xs text-subtle">{`${t("Submitted")} ${waiting.long} ${t("ago")}`}</div>
+            <div className="text-xs text-subtle">{`${view === "flagged" ? t("Flagged") : t("Submitted")} ${waiting.long} ${t("ago")}`}</div>
             <h2 className="truncate text-[26px] font-semibold tracking-[-0.8px]">{selected.full_name}</h2>
           </div>
           <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-warning-tint px-3 py-1.5 text-xs font-medium text-warning-strong">

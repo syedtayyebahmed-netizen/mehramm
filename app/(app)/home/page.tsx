@@ -27,7 +27,7 @@ export default async function Home() {
 
   const firstName = me?.full_name?.split(/\s+/)[0] ?? "";
   const { percent } = profileCompletion(me ?? {});
-  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Karachi" });
 
   // Other members: masked view only, never the base `profiles` table.
   let recommendedQuery = supabase
@@ -43,6 +43,7 @@ export default async function Home() {
     recommendedQuery = recommendedQuery.eq("gender", me.pref_looking_for);
     matchesQuery = matchesQuery.eq("gender", me.pref_looking_for);
   }
+  const searchHref = me?.pref_looking_for ? `/search?gender=${encodeURIComponent(me.pref_looking_for)}` : "/search";
   const [{ data: recommended }, { count: matchCount }] = await Promise.all([recommendedQuery, matchesQuery]);
 
   const { data: saved } = await supabase.from("shortlists").select("profile_id").eq("member_id", user.id);
@@ -74,7 +75,7 @@ export default async function Home() {
 
       <div className="mt-5">
         <StatTiles
-          big={{ label: t("Matches for you"), value: matchCount ?? 0, href: "/search" }}
+          big={{ label: t("Matches for you"), value: matchCount ?? 0, href: searchHref }}
           small={[
             { label: t("In your shortlist"), value: savedCount, icon: "bookmark", tone: "rose", href: "/shortlist" },
             { label: t("Profile complete"), value: `${percent}%`, icon: "ring", tone: "white", href: "/me" },
@@ -84,7 +85,7 @@ export default async function Home() {
 
       <div className="mb-2.5 mt-[18px] flex items-baseline justify-between">
         <h2 className="text-[17px] font-semibold tracking-[-0.4px] text-ink">{t("Picked for you")}</h2>
-        <Link href="/search" className="text-[13px] font-medium text-rose-strong">
+        <Link href={searchHref} className="text-[13px] font-medium text-rose-strong">
           {t("See all")}
         </Link>
       </div>

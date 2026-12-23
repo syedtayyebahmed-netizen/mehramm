@@ -10,12 +10,12 @@ export function Headline({
   as?: "h1" | "h2"
 }) {
   return (
-    <Tag className="font-serif text-[34px] leading-[1.05] tracking-tight text-ink">
+    <Tag className="font-sans text-[31px] font-semibold leading-[1.06] tracking-[-1.3px] text-ink">
       {children}
       {emphasis ? (
         <>
           {" "}
-          <em className="font-serif text-rose italic">{emphasis}</em>
+          <em className="font-serif text-[1.1em] font-normal italic tracking-[-0.4px] text-rose">{emphasis}</em>
         </>
       ) : null}
     </Tag>

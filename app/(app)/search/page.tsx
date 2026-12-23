@@ -7,10 +7,19 @@ import { Headline } from "@/components/ui/headline";
 import { Segmented } from "@/components/ui/segmented";
 import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { resolveSearchGender } from "@/lib/search-gender";
 
 export default async function Search({ searchParams }: { searchParams: Promise<{ gender?: string; city?: string }> }) {
-  const { gender = "female", city = "" } = await searchParams;
+  const { gender: genderParam, city = "" } = await searchParams;
   const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  // Owner-only read of the caller's own preference (default when no ?gender param).
+  const { data: me } = user
+    ? await supabase.from("profiles").select("pref_looking_for").eq("id", user.id).single()
+    : { data: null };
+  const gender = resolveSearchGender(genderParam, me?.pref_looking_for);
   let query = supabase
     .from("public_profiles")
     .select("id, masked_name, age, city, gender, sect, profession, sub_lineage")
@@ -19,9 +28,6 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
   const { data: results } = await query;
   const count = results?.length ?? 0;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   const { data: saved } = user
     ? await supabase.from("shortlists").select("profile_id").eq("member_id", user.id)
     : { data: [] };
@@ -36,17 +42,19 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
 
       {/* Filters — only fields we store: gender + city */}
       <form className="mt-4 flex flex-col">
-        <div className="mx-1 mb-[7px] text-[12.5px] font-medium text-body" id="gender-label">
-          {t("search.lookingFor")}
+        <div role="radiogroup" aria-labelledby="gender-label">
+          <div className="mx-1 mb-[7px] text-[12.5px] font-medium text-body" id="gender-label">
+            {t("search.lookingFor")}
+          </div>
+          <Segmented
+            name="gender"
+            defaultValue={gender}
+            options={[
+              { value: "female", label: t("search.women") },
+              { value: "male", label: t("search.men") },
+            ]}
+          />
         </div>
-        <Segmented
-          name="gender"
-          defaultValue={gender}
-          options={[
-            { value: "female", label: t("search.women") },
-            { value: "male", label: t("search.men") },
-          ]}
-        />
         <Field label={t("search.city")} htmlFor="city">
           <input id="city" name="city" defaultValue={city} />
         </Field>
@@ -83,7 +91,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
       ) : null}
 
       <p className="mx-0.5 mb-2.5 mt-4 text-[12.5px] text-subtle">
-        <b className="font-semibold text-ink">{count}</b> {t("search.matchCount")}
+        <b className="font-semibold text-ink">{count}</b> {count === 1 ? t("search.matchCountOne") : t("search.matchCount")}
       </p>
 
       {count === 0 ? (
