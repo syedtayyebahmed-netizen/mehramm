@@ -1,150 +1,90 @@
-"use client";
-
 import Link from "next/link";
+import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 type NavItemId = "home" | "search" | "shortlist" | "notifications" | "profile";
 
-const navItems: { id: NavItemId; label: string; icon: string; badge?: boolean }[] = [
-  {
-    id: "home",
-    label: "Home",
-    icon: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10",
-  },
+const navItems: { id: NavItemId; label: string; href?: string; icon: React.ReactNode }[] = [
+  { id: "home", label: "Home", href: "/home", icon: <path d="M4 10.5L12 4l8 6.5V19a1 1 0 01-1 1h-4.5v-5.5h-5V20H5a1 1 0 01-1-1z" /> },
   {
     id: "search",
     label: "Search",
-    icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+    href: "/search",
+    icon: (
+      <>
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="M20 20l-4-4" />
+      </>
+    ),
   },
-  {
-    id: "shortlist",
-    label: "Shortlist",
-    icon: "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z",
-  },
+  { id: "shortlist", label: "Shortlist", href: "/shortlist", icon: <path d="M6.5 4h11v16.5L12 16.8 6.5 20.5z" /> },
   {
     id: "notifications",
     label: "Alerts",
-    icon: "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 21a2 2 0 01-4 0",
-    badge: true,
+    icon: (
+      <>
+        <path d="M6 9a6 6 0 1112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
+        <path d="M10.3 20a1.9 1.9 0 003.4 0" />
+      </>
+    ),
   },
   {
     id: "profile",
     label: "Profile",
-    icon: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2 M12 11a4 4 0 100-8 4 4 0 000 8z",
+    href: "/me",
+    icon: (
+      <>
+        <circle cx="12" cy="8" r="3.8" />
+        <path d="M4.5 20c1.2-3.6 4.2-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
+      </>
+    ),
   },
 ];
 
 export function BottomNav({ active = "home" }: { active?: NavItemId }) {
   return (
-    <div className="bg-surface border-t border-border flex" style={{ paddingBottom: "20px", paddingTop: "8px" }}>
+    <nav
+      aria-label={t("Main navigation")}
+      className="sticky bottom-5 z-30 mx-auto mt-auto flex w-fit gap-0.5 rounded-full bg-ink p-1.5 shadow-[0_14px_30px_#17131A40]"
+    >
       {navItems.map((item) => {
         const isActive = item.id === active;
-        const content = (
+        const label = t(item.label);
+        const cls = cn(
+          "relative flex h-[46px] min-w-[46px] items-center justify-center gap-[7px] rounded-full text-[13px] font-medium",
+          isActive ? "bg-surface px-[15px] text-ink" : "text-white/70",
+        );
+        const inner = (
           <>
-            <div className="relative">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                style={{ color: isActive ? "#0F3D3A" : "#6B665C" }}
-              >
-                <path
-                  d={item.icon}
-                  stroke="currentColor"
-                  strokeWidth={isActive ? "2" : "1.5"}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill={isActive ? "rgba(15,61,58,0.08)" : "none"}
-                />
-              </svg>
-              {item.badge && (
-                <div
-                  className="absolute rounded-full bg-error"
-                  style={{ width: "8px", height: "8px", top: "-2px", right: "-2px", border: "1.5px solid white" }}
-                ></div>
-              )}
-            </div>
-            <span
-              className="font-body"
-              style={{
-                fontSize: "11px",
-                fontWeight: isActive ? 600 : 400,
-                color: isActive ? "#0F3D3A" : "#6B665C",
-              }}
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              {item.label}
-            </span>
-            {isActive && (
-              <div
-                className="absolute top-0 rounded-full bg-primary"
-                style={{ width: "24px", height: "3px", borderRadius: "0 0 4px 4px", top: 0 }}
-              ></div>
-            )}
+              {item.icon}
+            </svg>
+            {isActive ? <span>{label}</span> : <span className="sr-only">{label}</span>}
           </>
         );
-
-        if (item.id === "search") {
+        if (!item.href) {
           return (
-            <Link
-              key={item.id}
-              href="/search"
-              className="flex-1 flex flex-col items-center gap-1 relative"
-              style={{ minHeight: "44px", paddingTop: "4px" }}
-            >
-              {content}
-            </Link>
+            <span key={item.id} aria-disabled="true" className={cn(cls, "opacity-60")}>
+              {inner}
+            </span>
           );
         }
-
-        if (item.id === "home") {
-          return (
-            <Link
-              key={item.id}
-              href="/home"
-              className="flex-1 flex flex-col items-center gap-1 relative"
-              style={{ minHeight: "44px", paddingTop: "4px" }}
-            >
-              {content}
-            </Link>
-          );
-        }
-
-        if (item.id === "shortlist") {
-          return (
-            <Link
-              key={item.id}
-              href="/shortlist"
-              className="flex-1 flex flex-col items-center gap-1 relative"
-              style={{ minHeight: "44px", paddingTop: "4px" }}
-            >
-              {content}
-            </Link>
-          );
-        }
-
-        if (item.id === "profile") {
-          return (
-            <Link
-              key={item.id}
-              href="/me"
-              className="flex-1 flex flex-col items-center gap-1 relative"
-              style={{ minHeight: "44px", paddingTop: "4px" }}
-            >
-              {content}
-            </Link>
-          );
-        }
-
         return (
-          <div
-            key={item.id}
-            className="flex-1 flex flex-col items-center gap-1 relative opacity-40"
-            style={{ minHeight: "44px", paddingTop: "4px" }}
-          >
-            {content}
-          </div>
+          <Link key={item.id} href={item.href} aria-current={isActive ? "page" : undefined} className={cls}>
+            {inner}
+          </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

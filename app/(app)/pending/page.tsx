@@ -1,7 +1,38 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Check, Clock, ShieldCheck, X } from "lucide-react";
 import { createServerClient } from "@/lib/supabase/server";
+import { buttonVariants } from "@/components/ui/button";
+import { Headline } from "@/components/ui/headline";
+import { Note } from "@/components/ui/note";
 import { t } from "@/lib/i18n";
+
+type StepState = "done" | "current" | "upcoming" | "error";
+
+function StepDot({ state }: { state: StepState }) {
+  if (state === "done") {
+    return (
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-success text-white">
+        <Check className="size-3" aria-hidden="true" />
+      </span>
+    );
+  }
+  if (state === "error") {
+    return (
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-error text-white">
+        <X className="size-3" aria-hidden="true" />
+      </span>
+    );
+  }
+  if (state === "current") {
+    return (
+      <span className="animate-pulse-ring grid size-6 shrink-0 place-items-center rounded-full bg-rose">
+        <i className="size-2 rounded-full bg-white" />
+      </span>
+    );
+  }
+  return <span className="size-6 shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_#D3C9C0]" />;
+}
 
 export default async function Pending() {
   const supabase = await createServerClient();
@@ -10,123 +41,75 @@ export default async function Pending() {
   const { data: profile } = await supabase.from("profiles").select("status").eq("id", user.id).single();
   const rejected = profile?.status === "rejected";
 
+  const steps: { label: string; state: StepState }[] = [
+    { label: t("pending.basic"), state: "done" },
+    { label: t("pending.cnic"), state: rejected ? "error" : "done" },
+    { label: t("pending.review"), state: rejected ? "upcoming" : "current" },
+    { label: t("Profile approved"), state: "upcoming" },
+  ];
+
   return (
-    <main className="font-body flex flex-col bg-background min-h-dvh">
-      {/* Status bar area */}
-      <div className="flex items-center px-6 pt-12 pb-4">
-        <div style={{ width: "44px" }}></div>
-        <div className="flex-1 flex justify-center">
-          <img src="/mehramm-logo.png" alt="Mehramm" style={{ width: "36px", height: "36px", objectFit: "contain" }} />
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-paper px-[22px] pb-8 pt-10">
+      <div className="text-center">
+        <div className="relative mx-auto size-[132px]">
+          <div className="animate-spin absolute inset-0 rounded-full border-2 border-dashed border-rose/35 [animation-duration:18s]" />
+          <div className="aura aura-1 absolute inset-3.5 grid place-items-center rounded-full shadow-[0_18px_40px_#E0446D40]">
+            <ShieldCheck className="relative z-10 size-[42px] text-white" strokeWidth={1.5} aria-hidden="true" />
+          </div>
         </div>
-        <div style={{ width: "44px" }}></div>
+        <div className="mt-6">
+          <Headline>{rejected ? t("We couldn't verify your profile") : t("pending.title")}</Headline>
+        </div>
+        <p className="mx-auto mt-2.5 max-w-[300px] text-[13.5px] leading-normal text-subtle">{rejected ? t("pending.rejected") : t("pending.body")}</p>
       </div>
 
-      <div className="flex flex-col flex-1 px-6 pb-10 max-w-md mx-auto w-full">
-        {/* Status icon ring */}
-        <div className="flex flex-col items-center pt-6 pb-8">
-          <div className="relative mb-5">
-            <div className="rounded-full flex items-center justify-center" style={{ width: "96px", height: "96px", background: "#FEF3E2", border: "3px solid #F0D5A8" }}>
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="#C17D2B" strokeWidth="1.5" strokeDasharray="4 2" />
-                <path d="M12 7v5l3 3" stroke="#C17D2B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            {/* Pending dot */}
-            <div className="absolute bottom-1 right-1 rounded-full border-2 border-background" style={{ width: "20px", height: "20px", background: "#C17D2B" }}>
-              <div className="flex items-center justify-center w-full h-full">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="3" fill="#FAF6EC" />
-                  <circle cx="5" cy="12" r="3" fill="#FAF6EC" />
-                  <circle cx="19" cy="12" r="3" fill="#FAF6EC" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <h1 className="font-headings text-foreground text-center mb-3" style={{ fontSize: "24px", fontWeight: 700 }}>
-            {t("pending.title")}
-          </h1>
-          <p className="text-muted-foreground text-center text-base leading-relaxed" style={{ maxWidth: "300px" }}>
-            {t("pending.body")}
-          </p>
+      {rejected && (
+        <div className="mt-5 flex flex-col gap-3" role="alert">
+          <Link href="/onboarding/cnic" className={buttonVariants({ variant: "rose" })}>
+            {t("pending.reupload")}
+          </Link>
         </div>
+      )}
 
-        {rejected ? (
-          <div className="rounded-xl p-4 mb-4" style={{ background: "#FEF3E2", border: "1px solid #F0D5A8" }}>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="bg-warning rounded-full flex items-center justify-center" style={{ width: "22px", height: "22px" }}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 8v4M12 16h.01" stroke="#FAF6EC" strokeWidth="2.5" strokeLinecap="round" />
-                </svg>
-              </div>
-              <span className="font-body" style={{ fontWeight: 600, fontSize: "14px", color: "#C17D2B" }}>{t("pending.rejected")}</span>
-            </div>
-            <Link
-              href="/onboarding/cnic"
-              className="rounded-lg flex items-center justify-center font-body w-full"
-              style={{ height: "44px", background: "#C17D2B", color: "#FAF6EC", fontWeight: 600, fontSize: "14px" }}
-            >
-              {t("pending.reupload")}
-            </Link>
-          </div>
-        ) : (
-          <>
-            {/* Progress checklist */}
-            <div className="rounded-xl p-5 mb-6" style={{ background: "#F5F1E8", border: "1px solid #E5DFD0" }}>
-              <p className="text-foreground font-body mb-4" style={{ fontSize: "14px", fontWeight: 600 }}>{t("Submission status")}</p>
+      <section className="mt-5 rounded-3xl bg-surface px-4 pb-1.5 pt-4" aria-labelledby="submission-status">
+        <h2 id="submission-status" className="mb-3 text-xs font-semibold uppercase tracking-[0.3px] text-subtle">
+          {t("Submission status")}
+        </h2>
+        <ol>
+          {steps.map((step, i) => (
+            <li key={i} className="relative flex items-center gap-3 pb-3.5">
+              <StepDot state={step.state} />
+              <span
+                className={`flex-1 text-[13.5px] ${
+                  step.state === "current"
+                    ? "font-semibold text-ink"
+                    : step.state === "error"
+                      ? "font-semibold text-error"
+                      : step.state === "upcoming"
+                        ? "text-subtle"
+                        : "font-medium text-success-strong"
+                }`}
+              >
+                {step.label}
+              </span>
+              {i < steps.length - 1 && (
+                <i
+                  aria-hidden="true"
+                  className={`absolute bottom-0.5 left-[11px] top-[26px] w-0.5 ${step.state === "done" ? "bg-success" : "bg-track"}`}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
 
-              {[
-                { label: t("pending.basic"), done: true, active: false },
-                { label: t("pending.cnic"), done: true, active: false },
-                { label: t("pending.review"), done: false, active: true },
-                { label: t("Profile approved"), done: false, active: false },
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-3 mb-3 last:mb-0">
-                  <div
-                    className="rounded-full flex items-center justify-center"
-                    style={{
-                      width: "24px", height: "24px", flexShrink: 0,
-                      background: item.done ? "#2D7A4F" : item.active ? "#FEF3E2" : "#EDE8DC",
-                      border: item.active ? "2px solid #C17D2B" : "none",
-                    }}
-                  >
-                    {item.done ? (
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                        <path d="M5 13l4 4L19 7" stroke="#FAF6EC" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    ) : item.active ? (
-                      <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#C17D2B" }}></div>
-                    ) : (
-                      <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#B8B2A8" }}></div>
-                    )}
-                  </div>
-                  <span
-                    className="font-body"
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: item.active ? 600 : 400,
-                      color: item.done ? "#2D7A4F" : item.active ? "#C17D2B" : "#6B665C",
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Expected time chip */}
-            <div className="flex items-center gap-2 rounded-lg px-4 py-3 mb-6" style={{ background: "#E8F0EF", border: "1px solid #C5D9D7" }}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
-                <circle cx="12" cy="12" r="10" stroke="#0F3D3A" strokeWidth="1.5" />
-                <path d="M12 7v5l3 3" stroke="#0F3D3A" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-              <p className="text-primary font-body" style={{ fontSize: "13px", lineHeight: "1.5" }}>
-                {t("Expected review time: 1–2 working days. You will receive a notification.")}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
+      {!rejected && (
+        <div className="mt-auto pt-6">
+          <Note tone="sand" icon={<Clock className="mt-0.5 size-4 text-subtle" aria-hidden="true" />}>
+            {t("Expected review time: 1–2 working days. You will receive a notification.")}
+          </Note>
+        </div>
+      )}
     </main>
   );
 }
