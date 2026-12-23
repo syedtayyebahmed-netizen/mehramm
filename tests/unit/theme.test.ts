@@ -37,6 +37,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ["body", "rose-tint", 4.5], ["subtle", "sand", 4.5],
   // Splash: white text on the lightest aura-1 stop (#FFD1B8) under the 60% ink scrim
   ["#FFFFFF", "#745F59", 4.5],
+  // Welcome chips are opaque (bg-surface / bg-ink), so no compositing over the aura is needed
+  ["ink", "surface", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {
