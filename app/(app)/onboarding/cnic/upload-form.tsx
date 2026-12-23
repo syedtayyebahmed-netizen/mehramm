@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
+import { Camera, Check, Lock } from "lucide-react";
 import { submitCnic } from "../../actions";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Note } from "@/components/ui/note";
 import { t } from "@/lib/i18n";
 
-const fieldBox = "bg-input rounded-lg px-4 w-full text-foreground text-base font-body";
-const fieldBoxStyle = { height: "52px", border: "1.5px solid #E5DFD0" } as const;
-
-function CnicUploadBox({
+function CnicUploadTile({
   name,
   label,
   uploaded,
@@ -18,45 +19,25 @@ function CnicUploadBox({
   onChange: (uploaded: boolean) => void;
 }) {
   return (
-    <div className="mb-4">
-      <div className="flex items-center justify-between mb-2">
-        <label className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>
-          {label} <span className="text-error">*</span>
-        </label>
-        {uploaded ? (
-          <span
-            className="font-body"
-            style={{ fontSize: "11px", color: "#2D7A4F", fontWeight: 500, background: "#E8F5EE", borderRadius: "8px", padding: "2px 8px" }}
-          >
-            {t("Uploaded")}
-          </span>
-        ) : (
-          <span className="font-body text-muted-foreground" style={{ fontSize: "11px" }}>{t("Required")}</span>
-        )}
-      </div>
+    <div>
       <div
-        className="rounded-xl relative overflow-hidden flex flex-col items-center justify-center gap-3"
-        style={{
-          height: "130px",
-          border: uploaded ? "2px solid #2D7A4F" : "2px dashed #E5DFD0",
-          background: uploaded ? "linear-gradient(135deg, #E5DFD0 0%, #D5CCB8 100%)" : "#F5F1E8",
-        }}
+        className={`relative flex h-[104px] items-center justify-center overflow-hidden rounded-[18px] focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2 ${
+          uploaded
+            ? "bg-gradient-to-br from-[#DCEFE7] to-[#B9DCCF]"
+            : "border-[1.5px] border-dashed border-[#CFC4BA] bg-surface"
+        }`}
       >
         {uploaded ? (
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-            <path d="M20 6L9 17l-5-5" stroke="#2D7A4F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <span className="absolute bottom-2 right-2 grid size-[26px] place-items-center rounded-full bg-success text-white">
+            <Check className="size-3.5" aria-hidden="true" />
+          </span>
         ) : (
-          <>
-            <div className="bg-muted rounded-xl flex items-center justify-center" style={{ width: "40px", height: "40px" }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="#6B665C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <span className="text-primary font-body text-center px-4" style={{ fontSize: "13px", fontWeight: 600 }}>
-              {t("Take Photo or Choose from Gallery")}
+          <span className="flex flex-col items-center gap-1.5 px-2.5 text-center text-[11px] leading-snug text-subtle">
+            <span className="grid size-9 place-items-center rounded-xl bg-rose-tint text-rose-ink">
+              <Camera className="size-4" aria-hidden="true" />
             </span>
-          </>
+            {t("Take Photo or Choose from Gallery")}
+          </span>
         )}
         <input
           name={name}
@@ -65,9 +46,17 @@ function CnicUploadBox({
           capture="environment"
           required
           onChange={(e) => onChange(!!e.target.files?.length)}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           aria-label={label}
         />
+      </div>
+      <div className="mx-1 mt-[7px] flex justify-between text-xs font-medium text-body">
+        <span>{label}</span>
+        {uploaded ? (
+          <span className="text-success-strong">{t("Uploaded")}</span>
+        ) : (
+          <span className="text-rose-strong">{t("Required")}</span>
+        )}
       </div>
     </div>
   );
@@ -80,61 +69,51 @@ export function UploadForm() {
   const canSubmit = front && back && consent;
 
   return (
-    <form action={submitCnic} className="flex flex-col">
-      {/* CNIC number */}
-      <div className="mb-4">
-        <label htmlFor="cnic_number" className="text-foreground font-body mb-2 block" style={{ fontSize: "14px", fontWeight: 500 }}>
-          {t("cnic.number")} <span className="text-error">*</span>
-        </label>
-        <input
-          id="cnic_number"
-          name="cnic_number"
-          inputMode="numeric"
-          placeholder="35202-1234567-1"
-          required
-          className={fieldBox}
-          style={fieldBoxStyle}
-        />
+    <form action={submitCnic} className="flex flex-1 flex-col">
+      <div className="mt-2">
+        <Field label={t("cnic.number")} htmlFor="cnic_number">
+          <input
+            id="cnic_number"
+            name="cnic_number"
+            inputMode="numeric"
+            placeholder="35202-1234567-1"
+            required
+            className="tracking-[0.5px]"
+          />
+        </Field>
       </div>
 
-      <CnicUploadBox name="front" label={t("cnic.front")} uploaded={front} onChange={setFront} />
-      <CnicUploadBox name="back" label={t("cnic.back")} uploaded={back} onChange={setBack} />
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <CnicUploadTile name="front" label={t("cnic.front")} uploaded={front} onChange={setFront} />
+        <CnicUploadTile name="back" label={t("cnic.back")} uploaded={back} onChange={setBack} />
+      </div>
 
-      {/* Consent */}
-      <label className="flex items-start gap-3 mb-7 cursor-pointer">
+      <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 text-[11.5px] leading-[1.45] text-subtle">
         <input
           name="consent"
           type="checkbox"
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5"
-          style={{ width: "18px", height: "18px", flexShrink: 0 }}
+          className="mt-px size-[18px] shrink-0 accent-ink"
         />
-        <span className="text-foreground font-body" style={{ fontSize: "13px", lineHeight: "1.6" }}>
-          {t("cnic.consent")}
-        </span>
+        <span>{t("cnic.consent")}</span>
       </label>
 
-      <button
-        disabled={!canSubmit}
-        className="w-full rounded-lg flex items-center justify-center font-body disabled:cursor-not-allowed"
-        style={{
-          height: "54px",
-          fontWeight: 600,
-          fontSize: "16px",
-          background: canSubmit ? "#0F3D3A" : "#E5DFD0",
-          color: canSubmit ? "#FAF6EC" : "#6B665C",
-        }}
-      >
-        {t("cnic.submit")}
-        <svg className="ml-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      {!canSubmit && (
-        <p className="text-muted-foreground text-center mt-2 font-body" style={{ fontSize: "12px" }}>
-          {t("Upload both CNIC photos and check the box to continue.")}
-        </p>
-      )}
+      <div className="mt-auto pt-6">
+        <div className="mb-2.5">
+          <Note tone="mint" icon={<Lock className="mt-px size-3.5" aria-hidden="true" />}>
+            <p>{t("We use your CNIC only to check your identity. It is never shown to other members.")}</p>
+            <p className="mt-1">{t("CNIC confirms identity. It does not confirm sect or family lineage.")}</p>
+          </Note>
+        </div>
+        <Button type="submit" variant="ink" disabled={!canSubmit} className="disabled:opacity-35">
+          {t("cnic.submit")}
+        </Button>
+        {!canSubmit && (
+          <p className="mt-2 text-center text-xs text-subtle">
+            {t("Upload both CNIC photos and check the box to continue.")}
+          </p>
+        )}
+      </div>
     </form>
   );
 }
