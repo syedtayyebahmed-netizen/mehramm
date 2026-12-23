@@ -21,13 +21,13 @@ describe("ProfileCard", () => {
 });
 
 describe("BottomNav", () => {
-  it("links Home to /home, Search to /search, Profile to /me; leaves shortlist/alerts non-links", () => {
+  it("links Home to /home, Search to /search, Shortlist to /shortlist, Profile to /me; leaves alerts a non-link", () => {
     render(<BottomNav active="home" />);
     const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href"));
     expect(hrefs).toContain("/home");
     expect(hrefs).toContain("/search");
     expect(hrefs).toContain("/me");
-    expect(hrefs).not.toContain("/shortlist");
+    expect(hrefs).toContain("/shortlist");
     expect(hrefs).not.toContain("/notifications");
   });
 });

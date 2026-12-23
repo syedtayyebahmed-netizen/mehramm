@@ -109,6 +109,19 @@ export function BottomNav({ active = "home" }: { active?: NavItemId }) {
           );
         }
 
+        if (item.id === "shortlist") {
+          return (
+            <Link
+              key={item.id}
+              href="/shortlist"
+              className="flex-1 flex flex-col items-center gap-1 relative"
+              style={{ minHeight: "44px", paddingTop: "4px" }}
+            >
+              {content}
+            </Link>
+          );
+        }
+
         if (item.id === "profile") {
           return (
             <Link
