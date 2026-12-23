@@ -56,12 +56,12 @@ export function ProfileCard({
       <div className="relative rounded-[28px] bg-surface p-2">
         <Link href={`/profile/${id}`} className="block min-w-0">
           <div className={cn("aura relative grid h-[118px] place-items-center rounded-[22px]", `aura-${auraPalette(id)}`)}>
-            <span className="absolute left-2.5 top-2.5 z-10 flex items-center gap-[5px] whitespace-nowrap rounded-full border border-white/40 bg-ink/30 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+            <span className="absolute left-2.5 top-2.5 z-10 flex items-center gap-[5px] whitespace-nowrap rounded-full border border-white/40 bg-ink/80 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
               {shieldIcon}
               {t("Verified")}
             </span>
             {city ? (
-              <span className="absolute right-2.5 top-2.5 z-10 max-w-[45%] truncate rounded-full border border-white/40 bg-ink/30 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+              <span className="absolute right-2.5 top-2.5 z-10 max-w-[45%] truncate rounded-full border border-white/40 bg-ink/80 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
                 {city}
               </span>
             ) : null}

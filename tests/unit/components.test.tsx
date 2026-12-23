@@ -76,3 +76,10 @@ describe("StatTiles", () => {
     expect(screen.getAllByText("0").length).toBe(3);
   });
 });
+
+describe("ProfileCard feature", () => {
+  it("omits null sub-line parts", () => {
+    render(<ProfileCard id="abc" masked_name="S. Zaidi" age={29} city={null} gender={null} variant="feature" profession={null} sect={null} sub_lineage={null} />);
+    expect(screen.queryByText(/null/)).toBeNull();
+  });
+});
