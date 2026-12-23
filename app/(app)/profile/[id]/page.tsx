@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { ShortlistButton } from "@/components/shortlist-button";
 
 export default async function ProfileDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,6 +13,12 @@ export default async function ProfileDetail({ params }: { params: Promise<{ id: 
     .eq("id", id)
     .single();
   if (!p) notFound();
+
+  // Own shortlist row only (RLS owner-only).
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: sl } = user
+    ? await supabase.from("shortlists").select("profile_id").eq("member_id", user.id).eq("profile_id", id).maybeSingle()
+    : { data: null };
 
   const details: { label: string; value: string }[] = [
     { label: t("Sect"), value: p.sect ?? "" },
@@ -128,6 +135,12 @@ export default async function ProfileDetail({ params }: { params: Promise<{ id: 
           {t("Send Contact Request")}
         </button>
         <div className="flex gap-3">
+          <div
+            className="rounded-xl flex items-center justify-center"
+            style={{ width: "48px", height: "48px", border: "1.5px solid #E5DFD0", background: "#F5F1E8" }}
+          >
+            <ShortlistButton profileId={id} isSaved={!!sl} />
+          </div>
           <button
             type="button"
             disabled

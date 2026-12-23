@@ -32,6 +32,11 @@ export default async function Home() {
   const { data: recommended } = await recommendedQuery;
 
   const { data: saved } = await supabase.from("shortlists").select("profile_id").eq("member_id", user.id);
+  const { count } = await supabase
+    .from("shortlists")
+    .select("*", { count: "exact", head: true })
+    .eq("member_id", user.id);
+  const savedCount = count ?? 0;
   const savedSet = new Set((saved ?? []).map((s) => s.profile_id));
 
   return (
@@ -180,15 +185,22 @@ export default async function Home() {
           </p>
         </div>
 
-        {/* Section: Your shortlist (empty-state placeholder) */}
+        {/* Section: Your shortlist */}
         <div className="flex items-center justify-between mb-3">
           <p className="text-foreground font-headings" style={{ fontSize: "16px", fontWeight: 700 }}>
             {t("Your shortlist")}
           </p>
+          <Link
+            href="/shortlist"
+            className="text-primary font-body"
+            style={{ fontSize: "13px", fontWeight: 500, minHeight: "44px", display: "flex", alignItems: "center" }}
+          >
+            {t("View")}
+          </Link>
         </div>
         <div className="rounded-xl p-4 mb-2" style={{ background: "#F5F1E8", border: "1px solid #E5DFD0" }}>
           <p className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>
-            {t("No saved profiles yet")}
+            {savedCount > 0 ? `${savedCount} ${t("profiles saved")}` : t("No saved profiles yet")}
           </p>
         </div>
 
