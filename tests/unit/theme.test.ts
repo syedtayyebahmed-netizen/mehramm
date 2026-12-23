@@ -35,6 +35,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ["error", "paper", 4.5], ["#FFFFFF", "error", 4.5],
   ["body", "track", 4.5], ["body", "sand", 4.5], ["rose-ink", "error-tint", 4.5],
   ["body", "rose-tint", 4.5], ["subtle", "sand", 4.5],
+  // Splash: white text on the lightest aura-1 stop (#FFD1B8) under the 60% ink scrim
+  ["#FFFFFF", "#745F59", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {

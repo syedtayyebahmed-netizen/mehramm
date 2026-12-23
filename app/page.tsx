@@ -10,37 +10,32 @@ export default function Splash() {
     return () => clearTimeout(id);
   }, [router]);
   return (
-    <div className="bg-primary font-body flex flex-col items-center justify-between min-h-full" style={{ minHeight: "844px", background: "linear-gradient(160deg, #0F3D3A 0%, #0a2927 100%)" }}>
-      {/* Top decorative element */}
-      <div className="flex-1 flex flex-col items-center justify-center px-8" style={{ paddingTop: "120px" }}>
-        {/* Logo container */}
-        <div className="flex flex-col items-center">
-          <div className="mb-8" style={{ width: "140px", height: "140px" }}>
-            <img
-              src="/mehramm-logo.png"
-              alt="Mehramm"
-              style={{ width: "140px", height: "140px", objectFit: "contain" }}
-            />
-          </div>
-        </div>
+    <div className="aura aura-1 mx-auto flex min-h-dvh w-full max-w-md flex-col text-white">
+      {/* Drifting glow */}
+      <div aria-hidden="true" className="absolute inset-0 z-0">
+        <div className="animate-drift absolute -left-16 top-20 size-[280px] rounded-full bg-[#FFD1B8] blur-[50px]" />
+        <div className="animate-drift absolute -right-20 top-80 size-[260px] rounded-full bg-[#B89BFF] blur-[55px] [animation-direction:reverse] [animation-duration:12s]" />
+      </div>
+      {/* Scrim: keeps white text at 4.5:1 or better on the lightest part of the gradient */}
+      <div aria-hidden="true" className="absolute inset-0 z-0 bg-ink/60" />
 
-        {/* Tagline */}
-        <p className="text-accent text-center font-body" style={{ fontSize: "14px", letterSpacing: "0.04em", opacity: 0.9, marginTop: "8px" }}>
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-8 text-center">
+        <div className="mb-6 grid size-[78px] place-items-center rounded-[26px] border border-white/40 bg-white/20 backdrop-blur-md">
+          <span aria-hidden="true" className="-mt-1.5 font-serif text-[52px] italic leading-none">m</span>
+        </div>
+        <h1 className="font-serif text-[56px] leading-none tracking-tight">Mehramm</h1>
+        <p className="mt-3 max-w-[220px] text-[14.5px] leading-snug">
           {t("Trusted connections for Syed families.")}
         </p>
       </div>
 
-      {/* Bottom loading indicator */}
-      <div className="flex flex-col items-center pb-16" style={{ paddingBottom: "80px" }}>
-        {/* Loading dots */}
-        <div className="flex gap-2 mb-8">
-          <div className="bg-accent rounded-full" style={{ width: "8px", height: "8px", opacity: 1 }}></div>
-          <div className="bg-accent rounded-full" style={{ width: "8px", height: "8px", opacity: 0.5 }}></div>
-          <div className="bg-accent rounded-full" style={{ width: "8px", height: "8px", opacity: 0.3 }}></div>
-        </div>
-        <p className="text-primary-foreground text-xs text-center" style={{ opacity: 0.4 }}>
-          {t("© 2025 Mehramm")}
-        </p>
+      <div className="relative z-10 pb-10 text-center">
+        <div
+          role="status"
+          aria-label={t("Loading")}
+          className="mx-auto mb-4 size-[26px] animate-spin rounded-full border-[2.5px] border-white/40 border-t-white"
+        />
+        <p className="text-[11.5px]">{t("© 2025 Mehramm")}</p>
       </div>
     </div>
   );
