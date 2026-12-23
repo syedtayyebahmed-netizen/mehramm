@@ -1,23 +1,15 @@
 "use client";
 import { useState } from "react";
+import { ChevronDown, Plus, Send, X } from "lucide-react";
 import { saveMatchPreferences } from "../../actions";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { RangeSlider } from "@/components/ui/range-slider";
+import { Segmented } from "@/components/ui/segmented";
 import { SECT_OPTIONS, EDUCATION_OPTIONS, CITY_OPTIONS } from "@/lib/validation";
 import { t } from "@/lib/i18n";
 
-const fieldBox = "bg-input rounded-lg px-4 w-full text-foreground text-base font-body";
-const fieldBoxStyle = { height: "48px", border: "1.5px solid #E5DFD0" } as const;
-const chevron = (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    className="pointer-events-none absolute"
-    style={{ right: "16px", top: "50%", transform: "translateY(-50%)" }}
-  >
-    <path d="M6 9l6 6 6-6" stroke="#6B665C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const chevron = <ChevronDown className="pointer-events-none size-4" aria-hidden="true" />;
 
 const MARITAL_STATUS_OPTIONS = [
   { value: "never_married", label: t("Never married") },
@@ -26,10 +18,9 @@ const MARITAL_STATUS_OPTIONS = [
   { value: "khula", label: t("Khula") },
 ] as const;
 
+const labelClass = "mx-1 mb-[7px] flex items-baseline justify-between text-[12.5px] font-medium text-body";
+
 export function PreferencesForm() {
-  const [lookingFor, setLookingFor] = useState<"male" | "female">("female");
-  const [ageMin, setAgeMin] = useState(25);
-  const [ageMax, setAgeMax] = useState(35);
   const [cities, setCities] = useState<string[]>([]);
   const [showCityPicker, setShowCityPicker] = useState(false);
 
@@ -46,246 +37,121 @@ export function PreferencesForm() {
   }
 
   return (
-    <form action={saveMatchPreferences} className="flex flex-col">
-      {/* Helper note */}
-      <div className="rounded-lg px-4 py-3 mb-6 flex items-start gap-2" style={{ background: "#F0F5F5", border: "1px solid #C5D9D7" }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style={{ marginTop: "1px", flexShrink: 0 }}>
-          <circle cx="12" cy="12" r="10" stroke="#0F3D3A" strokeWidth="1.5" />
-          <path d="M12 8v4M12 16h.01" stroke="#0F3D3A" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <p className="text-primary font-body" style={{ fontSize: "13px", lineHeight: "1.5" }}>
-          {t("These choices help us show better profiles. They are preferences, not strict rules.")}
-        </p>
+    <form action={saveMatchPreferences} className="flex flex-1 flex-col">
+      <div className="mt-3.5" role="group" aria-labelledby="pref_looking_for_label">
+        <p id="pref_looking_for_label" className={labelClass}>{t("Looking for")}</p>
+        <Segmented
+          name="pref_looking_for"
+          defaultValue="female"
+          required
+          options={[
+            { value: "male", label: t("Men") },
+            { value: "female", label: t("Women") },
+          ]}
+        />
       </div>
 
-      {/* Looking for */}
-      <div className="mb-5">
-        <label className="text-foreground font-body mb-2 block" style={{ fontSize: "14px", fontWeight: 500 }}>
-          {t("Looking for")}
-        </label>
-        <div className="flex gap-3">
-          {(
-            [
-              { value: "male" as const, label: t("Men") },
-              { value: "female" as const, label: t("Women") },
-            ]
-          ).map((g) => {
-            const active = lookingFor === g.value;
-            return (
-              <button
-                key={g.value}
-                type="button"
-                onClick={() => setLookingFor(g.value)}
-                className="flex-1 rounded-lg flex items-center justify-center font-body"
-                style={{
-                  height: "48px",
-                  border: active ? "2px solid #0F3D3A" : "1.5px solid #E5DFD0",
-                  background: active ? "#F0F5F5" : "#F5F1E8",
-                  fontWeight: active ? 600 : 400,
-                  color: active ? "#0F3D3A" : "#6B665C",
-                  fontSize: "15px",
-                }}
-              >
-                {g.label}
-              </button>
-            );
-          })}
-        </div>
-        <input type="hidden" name="pref_looking_for" value={lookingFor} />
+      <div className="mt-[18px]">
+        <RangeSlider
+          label={t("Preferred age range")}
+          minName="pref_age_min"
+          maxName="pref_age_max"
+          min={18}
+          max={60}
+          defaultValue={[25, 35]}
+        />
       </div>
 
-      {/* Age range */}
-      <div className="mb-5">
-        <label className="text-foreground font-body mb-3 block" style={{ fontSize: "14px", fontWeight: 500 }}>
-          {t("Preferred age range")}
-        </label>
-        <div className="flex items-center gap-3">
-          <input
-            type="number"
-            name="pref_age_min"
-            min={18}
-            max={99}
-            value={ageMin}
-            onChange={(e) => setAgeMin(Number(e.target.value))}
-            className={`${fieldBox} text-center`}
-            style={{ ...fieldBoxStyle, fontWeight: 500 }}
-            aria-label={t("Preferred age range") + " " + t("to")}
-          />
-          <span className="text-muted-foreground font-body" style={{ fontSize: "14px" }}>
-            {t("to")}
-          </span>
-          <input
-            type="number"
-            name="pref_age_max"
-            min={18}
-            max={99}
-            value={ageMax}
-            onChange={(e) => setAgeMax(Number(e.target.value))}
-            className={`${fieldBox} text-center`}
-            style={{ ...fieldBoxStyle, fontWeight: 500 }}
-          />
-        </div>
-      </div>
-
-      {/* City preference */}
-      <div className="mb-5">
-        <label className="text-foreground font-body mb-2 block" style={{ fontSize: "14px", fontWeight: 500 }}>
-          {t("Preferred cities")}
-        </label>
-        <div className="flex flex-wrap gap-2 mb-2">
+      <div className="mt-[18px]">
+        <p className={labelClass}>{t("Preferred cities")}</p>
+        <div className="flex flex-wrap gap-1.5">
           {cities.map((city) => (
-            <div key={city} className="flex items-center gap-1 rounded-full px-3 py-1.5 bg-secondary" style={{ border: "1.5px solid #0F3D3A" }}>
-              <span className="text-primary font-body" style={{ fontSize: "13px", fontWeight: 500 }}>
-                {city}
-              </span>
+            <span
+              key={city}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-ink py-2 pl-[13px] pr-2.5 text-[12.5px] text-white"
+            >
+              <span className="truncate">{city}</span>
               <button
                 type="button"
                 onClick={() => removeCity(city)}
                 aria-label={`${t("Remove")} ${city}`}
-                style={{ width: "16px", height: "16px", display: "flex", alignItems: "center", justifyContent: "center" }}
+                className="grid size-5 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
-                  <path d="M18 6L6 18M6 6l12 12" stroke="#0F3D3A" strokeWidth="2.5" strokeLinecap="round" />
-                </svg>
+                <X className="size-3" aria-hidden="true" />
               </button>
               <input type="hidden" name="pref_cities" value={city} />
-            </div>
+            </span>
           ))}
 
           {!showCityPicker && remainingCities.length > 0 && (
             <button
               type="button"
               onClick={() => setShowCityPicker(true)}
-              className="rounded-full px-3 py-1.5 flex items-center gap-1"
-              style={{ border: "1.5px dashed #E5DFD0", background: "#F5F1E8" }}
+              className="inline-flex items-center gap-1 rounded-full px-[13px] py-2 text-[12.5px] text-rose-strong outline-1 -outline-offset-1 outline-dashed outline-subtle focus-visible:ring-2 focus-visible:ring-ink"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                <path d="M12 5v14M5 12h14" stroke="#6B665C" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-              <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>
-                {t("Add city")}
-              </span>
+              <Plus className="size-3" aria-hidden="true" />
+              {t("Add city")}
             </button>
           )}
         </div>
 
         {showCityPicker && (
-          <div className="relative">
+          <Field label={t("Add city")} htmlFor="pref_city_picker" trailing={chevron}>
             <select
+              id="pref_city_picker"
               autoFocus
               defaultValue=""
               onChange={(e) => addCity(e.target.value)}
               onBlur={() => setShowCityPicker(false)}
-              className={`${fieldBox} appearance-none`}
-              style={fieldBoxStyle}
-              aria-label={t("Add city")}
+              className="appearance-none"
             >
-              <option value="" disabled>
-                {t("Select")}
-              </option>
+              <option value="" disabled>{t("Select")}</option>
               {remainingCities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
+                <option key={c} value={c}>{c}</option>
               ))}
             </select>
-            {chevron}
-          </div>
+          </Field>
         )}
       </div>
 
-      {/* Sect preference */}
-      <div className="mb-5">
-        <div className="flex items-center gap-2 mb-2">
-          <label htmlFor="pref_sect" className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>
-            {t("Sect preference")}
-          </label>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "11px", background: "#EDE8DC", borderRadius: "6px", padding: "2px 7px" }}>
-            {t("Optional")}
-          </span>
-        </div>
-        <div className="relative">
-          <select id="pref_sect" name="pref_sect" defaultValue="" className={`${fieldBox} appearance-none`} style={fieldBoxStyle}>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Field label={t("Sect preference")} htmlFor="pref_sect" aside={t("Optional")} trailing={chevron}>
+          <select id="pref_sect" name="pref_sect" defaultValue="" className="appearance-none">
             <option value="">{t("No preference")}</option>
             {SECT_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
+              <option key={opt} value={opt}>{opt}</option>
             ))}
           </select>
-          {chevron}
-        </div>
-      </div>
-
-      {/* Sub-lineage preference */}
-      <div className="mb-5">
-        <div className="flex items-center gap-2 mb-2">
-          <label htmlFor="pref_sub_lineage" className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>
-            {t("Sub-lineage preference")}
-          </label>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "11px", background: "#EDE8DC", borderRadius: "6px", padding: "2px 7px" }}>
-            {t("Optional")}
-          </span>
-        </div>
-        <input id="pref_sub_lineage" name="pref_sub_lineage" className={fieldBox} style={fieldBoxStyle} />
-      </div>
-
-      {/* Education minimum */}
-      <div className="mb-5">
-        <div className="flex items-center gap-2 mb-2">
-          <label htmlFor="pref_min_education" className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>
-            {t("Minimum education")}
-          </label>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "11px", background: "#EDE8DC", borderRadius: "6px", padding: "2px 7px" }}>
-            {t("Optional")}
-          </span>
-        </div>
-        <div className="relative">
-          <select id="pref_min_education" name="pref_min_education" defaultValue="" className={`${fieldBox} appearance-none`} style={fieldBoxStyle}>
+        </Field>
+        <Field label={t("Minimum education")} htmlFor="pref_min_education" aside={t("Optional")} trailing={chevron}>
+          <select id="pref_min_education" name="pref_min_education" defaultValue="" className="appearance-none">
             <option value="">{t("No preference")}</option>
             {EDUCATION_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
+              <option key={opt} value={opt}>{opt}</option>
             ))}
           </select>
-          {chevron}
-        </div>
+        </Field>
       </div>
 
-      {/* Marital status preference */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-2">
-          <label htmlFor="pref_marital_status" className="text-foreground font-body" style={{ fontSize: "14px", fontWeight: 500 }}>
-            {t("Preferred marital status")}
-          </label>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "11px", background: "#EDE8DC", borderRadius: "6px", padding: "2px 7px" }}>
-            {t("Optional")}
-          </span>
-        </div>
-        <div className="relative">
-          <select id="pref_marital_status" name="pref_marital_status" defaultValue="" className={`${fieldBox} appearance-none`} style={fieldBoxStyle}>
-            <option value="">{t("No preference")}</option>
-            {MARITAL_STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-          {chevron}
-        </div>
-      </div>
+      <Field label={t("Sub-lineage preference")} htmlFor="pref_sub_lineage" aside={t("Optional")}>
+        <input id="pref_sub_lineage" name="pref_sub_lineage" />
+      </Field>
 
-      <button
-        type="submit"
-        className="w-full bg-primary text-primary-foreground rounded-lg flex items-center justify-center font-body"
-        style={{ height: "54px", fontWeight: 600, fontSize: "16px" }}
-      >
-        {t("Submit for Review")}
-        <svg className="ml-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <Field label={t("Preferred marital status")} htmlFor="pref_marital_status" aside={t("Optional")} trailing={chevron}>
+        <select id="pref_marital_status" name="pref_marital_status" defaultValue="" className="appearance-none">
+          <option value="">{t("No preference")}</option>
+          {MARITAL_STATUS_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </Field>
+
+      <div className="mt-auto pt-6">
+        <Button type="submit" variant="rose">
+          <Send className="size-4" aria-hidden="true" />
+          {t("Submit for Review")}
+        </Button>
+      </div>
     </form>
   );
 }

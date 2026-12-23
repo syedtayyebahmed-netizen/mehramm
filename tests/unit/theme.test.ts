@@ -39,6 +39,9 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ["#FFFFFF", "#745F59", 4.5],
   // Welcome chips are opaque (bg-surface / bg-ink), so no compositing over the aura is needed
   ["ink", "surface", 4.5],
+  // Pending timeline / Draft saved
+  ["success-strong", "paper", 4.5], ["success-strong", "surface", 4.5],
+  ["error", "surface", 4.5], ["subtle", "surface", 4.5], ["rose-strong", "paper", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {

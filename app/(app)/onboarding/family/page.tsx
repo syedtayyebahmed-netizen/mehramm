@@ -8,7 +8,7 @@ import { Note } from "@/components/ui/note";
 import { SECT_OPTIONS, EDUCATION_OPTIONS } from "@/lib/validation";
 import { t } from "@/lib/i18n";
 
-const chevron = <ChevronDown className="size-4" aria-hidden="true" />;
+const chevron = <ChevronDown className="pointer-events-none size-4" aria-hidden="true" />;
 
 export default async function Family({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
