@@ -31,6 +31,9 @@ export default async function Home() {
   }
   const { data: recommended } = await recommendedQuery;
 
+  const { data: saved } = await supabase.from("shortlists").select("profile_id").eq("member_id", user.id);
+  const savedSet = new Set((saved ?? []).map((s) => s.profile_id));
+
   return (
     <main className="font-body flex flex-col bg-background min-h-dvh">
       {/* Header */}
@@ -144,7 +147,7 @@ export default async function Home() {
         {recommended && recommended.length > 0 ? (
           <div className="flex flex-col gap-3 mb-5">
             {recommended.map((p) => (
-              <ProfileCard key={p.id} {...p} />
+              <ProfileCard key={p.id} {...p} isSaved={savedSet.has(p.id)} />
             ))}
           </div>
         ) : (

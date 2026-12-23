@@ -10,6 +10,14 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
   if (city) query = query.ilike("city", `%${city}%`);
   const { data: results } = await query;
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: saved } = user
+    ? await supabase.from("shortlists").select("profile_id").eq("member_id", user.id)
+    : { data: [] };
+  const savedSet = new Set((saved ?? []).map((s) => s.profile_id));
+
   return (
     <main className="font-body flex flex-col bg-background min-h-dvh">
       {/* Header */}
@@ -89,7 +97,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
         {!results || results.length === 0 ? (
           <p className="text-muted-foreground font-body text-sm">{t("search.empty")}</p>
         ) : (
-          results.map((p) => <ProfileCard key={p.id} {...p} />)
+          results.map((p) => <ProfileCard key={p.id} {...p} isSaved={savedSet.has(p.id)} />)
         )}
       </div>
 
