@@ -44,6 +44,11 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ["error", "surface", 4.5], ["subtle", "surface", 4.5], ["rose-strong", "paper", 4.5],
   // Home / My profile: nudge card text (white 80% over ink), chip text on surface
   ["#D1D0D1", "ink", 4.5], ["body", "surface", 4.5],
+  // Glass labels over an aura (profile back link, "Photo hidden" label, ProfileCard feature chips):
+  // white on bg-ink/80 over the lightest aura stop in globals.css (#FFF0C2, aura-5).
+  // Composite = 0.8*ink(#17131A) + 0.2*#FFF0C2:
+  //   R 0.8*23+0.2*255=69.4->69 (45), G 0.8*19+0.2*240=63.2->63 (3F), B 0.8*26+0.2*194=59.6->60 (3C) => #453F3C
+  ["#FFFFFF", "#453F3C", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {
