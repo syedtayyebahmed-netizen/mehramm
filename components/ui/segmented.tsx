@@ -26,7 +26,7 @@ export function Segmented({
             />
             <label
               htmlFor={id}
-              className="flex h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13.5px] font-medium text-subtle peer-checked:bg-surface peer-checked:text-ink peer-checked:shadow-[0_2px_8px_#0000000f] peer-focus-visible:ring-2 peer-focus-visible:ring-ink"
+              className="flex h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13.5px] font-medium text-body peer-checked:bg-surface peer-checked:text-ink peer-checked:shadow-[0_2px_8px_#0000000f] peer-focus-visible:ring-2 peer-focus-visible:ring-ink"
             >
               {o.label}
             </label>

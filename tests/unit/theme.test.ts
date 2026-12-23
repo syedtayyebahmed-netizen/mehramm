@@ -33,6 +33,7 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ["#FFFFFF", "success-strong", 4.5], ["success-strong", "success-tint", 4.5],
   ["warning-strong", "warning-tint", 4.5], ["warning-strong", "paper", 4.5],
   ["error", "paper", 4.5], ["#FFFFFF", "error", 4.5],
+  ["body", "track", 4.5], ["body", "sand", 4.5], ["rose-ink", "error-tint", 4.5],
 ];
 
 describe("Editorial Rose theme", () => {
