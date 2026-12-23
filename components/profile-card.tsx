@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { ShortlistButton } from "@/components/shortlist-button";
+import { AuraAvatar } from "@/components/aura-avatar";
+import { auraPalette, initialsFromMasked } from "@/lib/aura";
+import { cn } from "@/lib/utils";
 
 interface ProfileCardProps {
   id: string;
@@ -9,66 +12,103 @@ interface ProfileCardProps {
   city: string | null;
   gender: string | null;
   isSaved?: boolean;
+  sect?: string | null;
+  profession?: string | null;
+  sub_lineage?: string | null;
+  education?: string | null;
+  variant?: "feature" | "row";
 }
 
-export function ProfileCard({ id, masked_name, age, city, isSaved }: ProfileCardProps) {
-  return (
-    <div
-      className="bg-surface rounded-xl p-4"
-      style={{ border: "1px solid #E5DFD0", boxShadow: "0 2px 8px rgba(15,61,58,0.05)", position: "relative" }}
-    >
-      {/* Shortlist button — deliberately OUTSIDE the Link below (interactive content cannot nest inside an <a>) */}
-      <div className="absolute" style={{ top: "10px", right: "10px", zIndex: 1 }}>
-        <ShortlistButton profileId={id} isSaved={!!isSaved} />
-      </div>
+const shieldIcon = (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3l7 3.2v5.6c0 4.5-3 7.9-7 9.2-4-1.3-7-4.7-7-9.2V6.2z" />
+    <path d="M9 12l2.2 2.2L15.5 10" />
+  </svg>
+);
 
-      <Link href={`/profile/${id}`} className="block" style={{ paddingRight: "36px" }}>
-        <div className="flex gap-4">
-          {/* Privacy photo placeholder */}
-          <div
-            className="rounded-xl bg-muted flex items-center justify-center"
-            style={{ width: "72px", height: "84px", flexShrink: 0, background: "linear-gradient(135deg, #E8F0EF, #C5D9D7)" }}
-          >
-            <div className="flex flex-col items-center gap-1">
-              <div className="bg-primary rounded-full flex items-center justify-center" style={{ width: "32px", height: "32px" }}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7L12 2z" fill="#FAF6EC" opacity="0.9" />
-                  <rect x="9" y="12" width="6" height="5" rx="1" fill="#0F3D3A" />
-                  <path d="M10 12V10.5a2 2 0 014 0V12" stroke="#0F3D3A" strokeWidth="1.2" strokeLinecap="round" />
-                </svg>
-              </div>
-              <span className="text-primary font-body" style={{ fontSize: "9px", fontWeight: 600, opacity: 0.7 }}>Private</span>
-            </div>
-          </div>
+export function ProfileCard({
+  id,
+  masked_name,
+  age,
+  city,
+  isSaved,
+  sect,
+  profession,
+  sub_lineage,
+  variant = "row",
+}: ProfileCardProps) {
+  const title = [masked_name, age != null ? String(age) : null].filter(Boolean).join(", ");
+  const nameLine = title || t("Member");
 
-          {/* Details */}
-          <div className="flex flex-col flex-1 gap-1">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-foreground font-body" style={{ fontSize: "16px", fontWeight: 700 }}>{masked_name}</span>
-                <div className="flex items-center rounded-full" style={{ background: "#E8F5EE", border: "1px solid #A8D5BC", paddingLeft: "5px", paddingRight: "5px", paddingTop: "2px", paddingBottom: "2px", gap: "3px" }}>
-                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7L12 2z" stroke="#2D7A4F" strokeWidth="1.5" fill="rgba(45,122,79,0.12)" />
-                    <path d="M9 12l2 2 4-4" stroke="#2D7A4F" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span className="text-success font-body" style={{ fontSize: "9px", fontWeight: 600 }}>{t("Verified")}</span>
-                </div>
-              </div>
-              <span className="text-muted-foreground font-body" style={{ fontSize: "13px" }}>{age} yrs · {city}</span>
-            </div>
+  if (variant === "feature") {
+    const sub = [profession, sect, sub_lineage].filter(Boolean).join(" · ");
+    return (
+      <div className="relative rounded-[28px] bg-surface p-2">
+        <Link href={`/profile/${id}`} className="block min-w-0">
+          <div className={cn("aura relative grid h-[118px] place-items-center rounded-[22px]", `aura-${auraPalette(id)}`)}>
+            <span className="absolute left-2.5 top-2.5 z-10 flex items-center gap-[5px] whitespace-nowrap rounded-full border border-white/40 bg-ink/30 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+              {shieldIcon}
+              {t("Verified")}
+            </span>
+            {city ? (
+              <span className="absolute right-2.5 top-2.5 z-10 max-w-[45%] truncate rounded-full border border-white/40 bg-ink/30 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+                {city}
+              </span>
+            ) : null}
+            <span className="relative z-10 font-serif text-[60px] leading-none tracking-[1px] text-white/95">
+              {initialsFromMasked(masked_name)}
+            </span>
           </div>
+          <div className="min-w-0 py-3 pl-2.5 pr-14">
+            <div className="truncate text-[17px] font-semibold tracking-[-0.4px] text-ink">{nameLine}</div>
+            {sub ? <div className="mt-0.5 truncate text-[12.5px] text-subtle">{sub}</div> : null}
+          </div>
+        </Link>
+        <div className="absolute bottom-3 right-3">
+          <ShortlistButton profileId={id} isSaved={!!isSaved} />
         </div>
+      </div>
+    );
+  }
 
-        {/* Preference match note + CTA */}
-        <div className="flex items-center justify-between mt-3 pt-3" style={{ borderTop: "1px solid #EDE8DC" }}>
-          <span className="text-muted-foreground font-body" style={{ fontSize: "11px" }}>
-            {t("Fits your preferences")}
-          </span>
-          <span className="text-primary font-body" style={{ fontSize: "13px", fontWeight: 600, minHeight: "36px", display: "flex", alignItems: "center" }}>
-            {t("View Profile")}
-          </span>
+  const where = [city, profession].filter(Boolean).join(" · ");
+  const tags = [sect, sub_lineage].filter(Boolean) as string[];
+  return (
+    <div className="relative flex items-center gap-1 rounded-[22px] bg-surface p-2">
+      <Link href={`/profile/${id}`} className="flex min-w-0 flex-1 items-center gap-3">
+        <AuraAvatar id={id} masked={masked_name} size="card" />
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-[5px] text-[15px] font-semibold text-ink">
+            <span className="truncate">{nameLine}</span>
+            <span className="shrink-0 text-success" title={t("Verified")}>
+              {shieldIcon}
+              <span className="sr-only">{t("Verified")}</span>
+            </span>
+          </div>
+          {where ? <div className="mt-0.5 truncate text-xs text-subtle">{where}</div> : null}
+          {tags.length > 0 ? (
+            <div className="mt-1.5 flex gap-1 overflow-hidden">
+              {tags.map((tag) => (
+                <span key={tag} className="max-w-[45%] truncate rounded-full bg-sand px-2 py-[3px] text-[10.5px] text-body">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       </Link>
+      {/* Shortlist button — deliberately OUTSIDE the Link (interactive content cannot nest inside an <a>) */}
+      <ShortlistButton profileId={id} isSaved={!!isSaved} />
     </div>
   );
 }

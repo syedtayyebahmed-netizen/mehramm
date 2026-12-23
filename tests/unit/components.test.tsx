@@ -1,8 +1,11 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ProfileCard } from "@/components/profile-card";
 import { BottomNav } from "@/components/bottom-nav";
+import { StatTiles } from "@/components/stat-tiles";
+
+vi.mock("@/app/(app)/actions", () => ({ setShortlisted: vi.fn() }));
 
 describe("VerifiedBadge", () => {
   it("renders the Verified label", () => {
@@ -18,6 +21,28 @@ describe("ProfileCard", () => {
     const link = screen.getByRole("link");
     expect(link.getAttribute("href")).toBe("/profile/abc");
   });
+
+  for (const variant of ["row", "feature"] as const) {
+    it(`${variant} links to the profile and keeps the shortlist button outside the link`, () => {
+      render(<ProfileCard id="abc" masked_name="S. Zaidi" age={29} city="Lahore" gender="female" variant={variant} />);
+      expect(screen.getByRole("link").getAttribute("href")).toBe("/profile/abc");
+      const link = screen.getByRole("link");
+      expect(within(link).queryByRole("button")).toBeNull();
+      expect(screen.getByRole("button")).toBeDefined();
+    });
+  }
+
+  it("truncates long names", () => {
+    render(<ProfileCard id="abc" masked_name="S. Hassan-Raza-Naqvi" age={29} city="Lahore" gender="female" />);
+    expect(screen.getByText(/Hassan-Raza-Naqvi/).className).toContain("truncate");
+  });
+
+  it("row omits null tags and null age", () => {
+    render(<ProfileCard id="abc" masked_name="S. Zaidi" age={null} city={null} gender={null} sect={null} sub_lineage={null} />);
+    expect(screen.queryByText("null")).toBeNull();
+    expect(screen.queryByText(/null/)).toBeNull();
+    expect(screen.queryByText(/yrs/)).toBeNull();
+  });
 });
 
 describe("BottomNav", () => {
@@ -29,5 +54,25 @@ describe("BottomNav", () => {
     expect(hrefs).toContain("/me");
     expect(hrefs).toContain("/shortlist");
     expect(hrefs).not.toContain("/notifications");
+  });
+
+  it("has no notification dot", () => {
+    const { container } = render(<BottomNav active="home" />);
+    expect(container.querySelector("[data-dot]")).toBeNull();
+  });
+});
+
+describe("StatTiles", () => {
+  it("renders zero", () => {
+    render(
+      <StatTiles
+        big={{ label: "New matches", value: 0 }}
+        small={[
+          { label: "Shortlisted you", value: 0, icon: "heart", tone: "rose" },
+          { label: "In your shortlist", value: 0, icon: "bookmark", tone: "white" },
+        ]}
+      />,
+    );
+    expect(screen.getAllByText("0").length).toBe(3);
   });
 });
